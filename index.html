@@ -517,32 +517,32 @@
   }
 
   .phone-frame {
-    width: 240px;
-    height: 500px;
+    width: 380px;
+    height: 792px;
     background: #0b0b0c;
-    border-radius: 40px;
-    padding: 10px;
-    box-shadow: 0 18px 44px color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 64px;
+    padding: 16px;
+    box-shadow: 0 26px 64px color-mix(in srgb, var(--ink) 30%, transparent);
     position: relative;
     flex-shrink: 0;
   }
 
   .phone-notch {
     position: absolute;
-    top: 10px;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
-    width: 80px;
-    height: 20px;
+    width: 126px;
+    height: 32px;
     background: #0b0b0c;
-    border-radius: 12px;
+    border-radius: 18px;
     z-index: 5;
   }
 
   .phone-screen {
     width: 100%;
     height: 100%;
-    border-radius: 30px;
+    border-radius: 48px;
     overflow: hidden;
     position: relative;
     display: flex;
@@ -556,8 +556,8 @@
   .phone-statusbar {
     display: flex;
     justify-content: space-between;
-    padding: 13px 20px 0;
-    font-size: 10.5px;
+    padding: 20px 32px 0;
+    font-size: 16px;
     font-family: "IBM Plex Mono", monospace;
     color: #1c1c1e;
   }
@@ -568,16 +568,16 @@
     flex: 1;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    padding: 26px 16px 6px;
+    gap: 22px;
+    padding: 40px 26px 10px;
     align-content: start;
   }
 
-  .phone-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .phone-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 
   .phone-tile .icon-box {
-    width: 42px;
-    height: 42px;
+    width: 66px;
+    height: 66px;
     border-radius: 22%;
     overflow: hidden;
     background: color-mix(in srgb, #8a8f98 55%, transparent);
@@ -585,13 +585,13 @@
 
   .phone-tile.android .icon-box { border-radius: 50%; }
   .phone-tile .icon-box canvas { width: 100%; height: 100%; display: block; }
-  .phone-tile .tile-label { font-size: 7px; color: #1c1c1e; opacity: 0.75; }
+  .phone-tile .tile-label { font-size: 11px; color: #1c1c1e; opacity: 0.75; }
   .phone-screen.theme-dark .phone-tile .tile-label { color: #f2f2f2; }
 
   .phone-dock {
-    margin: 0 12px 14px;
-    padding: 9px;
-    border-radius: 22px;
+    margin: 0 20px 22px;
+    padding: 14px;
+    border-radius: 36px;
     background: rgba(255, 255, 255, 0.28);
     backdrop-filter: blur(6px);
     display: flex;
@@ -601,8 +601,8 @@
   .phone-screen.theme-dark .phone-dock { background: rgba(0, 0, 0, 0.3); }
 
   .phone-dock .icon-box {
-    width: 42px;
-    height: 42px;
+    width: 66px;
+    height: 66px;
     border-radius: 22%;
     overflow: hidden;
     background: color-mix(in srgb, #8a8f98 55%, transparent);
@@ -685,7 +685,17 @@
   .toggle-row .t-label { font-size: 0.88rem; font-weight: 500; }
   .toggle-row .t-hint { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-  .sheets { display: flex; flex-direction: column; gap: 22px; }
+  .sheets {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 880px) {
+    .sheets { grid-template-columns: 1fr; }
+  }
 
   .sheet-head {
     display: flex;
@@ -970,30 +980,6 @@
       </div>
     </section>
 
-    <section class="sheets">
-      <div class="panel">
-        <div class="panel-inner">
-          <div class="sheet-head">
-            <h2>iOS</h2>
-            <span class="count" id="iosCount">13 resoluções</span>
-          </div>
-          <div class="rows" id="iosRows"></div>
-          <p class="sheet-note">Pasta <code>ios/AppIcon.appiconset</code> com <code>Contents.json</code> — arraste para dentro de <code>Assets.xcassets</code> no Xcode.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-inner">
-          <div class="sheet-head">
-            <h2>Android</h2>
-            <span class="count" id="androidCount">6 resoluções</span>
-          </div>
-          <div class="rows" id="androidRows"></div>
-          <p class="sheet-note">Pasta <code>android/</code> com <code>mipmap-*</code>, ícone adaptável e <code>playstore-icon.png</code> — copie para <code>app/src/main/res/</code>.</p>
-        </div>
-      </div>
-    </section>
-
     <section class="panel">
       <div class="panel-inner">
         <div class="sheet-head">
@@ -1024,6 +1010,30 @@
               <div class="phone-splash" id="phoneSplash" hidden><canvas id="splashCanvas"></canvas></div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheets">
+      <div class="panel">
+        <div class="panel-inner">
+          <div class="sheet-head">
+            <h2>iOS</h2>
+            <span class="count" id="iosCount">13 resoluções</span>
+          </div>
+          <div class="rows" id="iosRows"></div>
+          <p class="sheet-note">Pasta <code>ios/AppIcon.appiconset</code> com <code>Contents.json</code> — arraste para dentro de <code>Assets.xcassets</code> no Xcode.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-inner">
+          <div class="sheet-head">
+            <h2>Android</h2>
+            <span class="count" id="androidCount">6 resoluções</span>
+          </div>
+          <div class="rows" id="androidRows"></div>
+          <p class="sheet-note">Pasta <code>android/</code> com <code>mipmap-*</code>, ícone adaptável e <code>playstore-icon.png</code> — copie para <code>app/src/main/res/</code>.</p>
         </div>
       </div>
     </section>
@@ -1560,8 +1570,8 @@
     box.className = "icon-box";
     if (real && state.img) {
       const c = document.createElement("canvas");
-      if (isAndroid) renderAndroidTile(c, 96);
-      else renderComposedOnto(c, 96, iosFillOpts);
+      if (isAndroid) renderAndroidTile(c, 132);
+      else renderComposedOnto(c, 132, iosFillOpts);
       box.appendChild(c);
     } else {
       box.style.background = DUMMY_COLORS[Math.floor(Math.random() * DUMMY_COLORS.length)];
@@ -1587,7 +1597,7 @@
       const bg = mockupTheme === "dark" ? editState.darkBgColor : editState.bgColor;
       phoneSplash.style.background = bg;
       if (state.img) {
-        renderComposedOnto(splashCanvas, 256, { fill: null, ratio: 1 });
+        renderComposedOnto(splashCanvas, 320, { fill: null, ratio: 1 });
         const screenWidth = phoneScreen.clientWidth || 220;
         const dispW = Math.min(screenWidth * 0.92, (Number(splashWidth.value) / 390) * screenWidth);
         splashCanvas.style.width = dispW + "px";
