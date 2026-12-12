@@ -1211,11 +1211,12 @@
     { key: "android192", label: "Android xxxhdpi", size: 192, fill: "auto" },
     { key: "android48", label: "Android mdpi", size: 48, fill: "auto" },
     { key: "adaptive", label: "Adaptável · área segura", size: 192, fill: null, ratio: ADAPTIVE_SAFE_RATIO },
-    { key: "splash", label: "Splash (logo)", size: 180, fill: null },
+    { key: "splash", label: "Splash (logo)", size: 180, fill: null, splashFit: true },
     { key: "play512", label: "Play Store", size: 512, fill: "auto" },
   ];
 
   const DEFAULT_FILL = 0.82;
+  const SPLASH_FILL = 0.78;
   const DRAFT_KEY = "icon-foundry-draft-v1";
 
   function defaultEditState() {
@@ -1484,10 +1485,14 @@
     if (fillColor) { ctx.fillStyle = fillColor; ctx.fillRect(0, 0, size, size); }
     const ratio = opts.ratio || 1;
     const containScale = Math.min(size / sourceW(img), size / sourceH(img)) || 1;
-    const scale = containScale * DEFAULT_FILL * editState.zoom * ratio;
+    const fillBase = opts.splashFit ? SPLASH_FILL : DEFAULT_FILL;
+    const zoomFactor = opts.splashFit ? 1 : editState.zoom;
+    const scale = containScale * fillBase * zoomFactor * ratio;
     const w = sourceW(img) * scale, h = sourceH(img) * scale;
+    const offX = opts.splashFit ? 0 : editState.offsetX * ratio * (size / MASTER);
+    const offY = opts.splashFit ? 0 : editState.offsetY * ratio * (size / MASTER);
     ctx.save();
-    ctx.translate(size / 2 + editState.offsetX * ratio * (size / MASTER), size / 2 + editState.offsetY * ratio * (size / MASTER));
+    ctx.translate(size / 2 + offX, size / 2 + offY);
     ctx.rotate((editState.rotation * Math.PI) / 180);
     ctx.scale(editState.flipH ? -1 : 1, editState.flipV ? -1 : 1);
     ctx.imageSmoothingEnabled = true;
@@ -1605,7 +1610,7 @@
       const bg = mockupTheme === "dark" ? editState.darkBgColor : editState.bgColor;
       phoneSplash.style.background = bg;
       if (state.img) {
-        renderComposedOnto(splashCanvas, 320, { fill: null, ratio: 1 });
+        renderComposedOnto(splashCanvas, 320, { fill: null, splashFit: true });
         const screenWidth = phoneScreen.clientWidth || 220;
         const dispW = Math.min(screenWidth * 0.92, (Number(splashWidth.value) / 390) * screenWidth);
         splashCanvas.style.width = dispW + "px";
@@ -2048,9 +2053,11 @@
       return c;
     }
 
-    function compose(ratio, fillStyle) {
+    function compose(ratio, fillStyle, splashFit) {
       const containScale = Math.min(MASTER / origW, MASTER / origH);
-      const scale = containScale * DEFAULT_FILL * es.zoom * ratio;
+      const fillBase = splashFit ? SPLASH_FILL : DEFAULT_FILL;
+      const zoomFactor = splashFit ? 1 : es.zoom;
+      const scale = containScale * fillBase * zoomFactor * ratio;
       const w = Math.max(1, Math.round(origW * scale));
       const h = Math.max(1, Math.round(origH * scale));
       const resized = resampleTo(w, h);
@@ -2059,7 +2066,9 @@
       const ctx = canvas.getContext("2d");
       if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fillRect(0, 0, MASTER, MASTER); }
       ctx.save();
-      ctx.translate(MASTER / 2 + es.offsetX * ratio, MASTER / 2 + es.offsetY * ratio);
+      const offX = splashFit ? 0 : es.offsetX * ratio;
+      const offY = splashFit ? 0 : es.offsetY * ratio;
+      ctx.translate(MASTER / 2 + offX, MASTER / 2 + offY);
       ctx.rotate((es.rotation * Math.PI) / 180);
       ctx.scale(es.flipH ? -1 : 1, es.flipV ? -1 : 1);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -2071,7 +2080,7 @@
     const flat = compose(1, opts.bgColor);
     const adaptive = compose(ADAPTIVE_SAFE_RATIO, null);
     const dark = compose(1, opts.darkBgColor);
-    const splash = compose(1, null);
+    const splash = compose(1, null, true);
 
     const tinted = document.createElement("canvas");
     tinted.width = MASTER; tinted.height = MASTER;
