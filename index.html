@@ -421,6 +421,64 @@
   .magnifier-stage canvas { width: 100%; height: 100%; image-rendering: auto; }
   .magnifier-stage canvas.pixelated { image-rendering: pixelated; }
 
+  .crop-box { max-width: min(92vw, 560px); }
+
+  .crop-stage {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    max-height: 62vh;
+    user-select: none;
+    touch-action: none;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;
+  }
+
+  .crop-stage img {
+    display: block;
+    max-width: min(88vw, 520px);
+    max-height: 60vh;
+    width: auto;
+    height: auto;
+  }
+
+  .crop-select {
+    position: absolute;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    cursor: move;
+  }
+
+  .crop-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  .crop-handle[data-handle="nw"] { top: -8px; left: -8px; cursor: nwse-resize; }
+  .crop-handle[data-handle="ne"] { top: -8px; right: -8px; cursor: nesw-resize; }
+  .crop-handle[data-handle="sw"] { bottom: -8px; left: -8px; cursor: nesw-resize; }
+  .crop-handle[data-handle="se"] { bottom: -8px; right: -8px; cursor: nwse-resize; }
+
+  .crop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
   .mockup-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -815,6 +873,9 @@
             <button type="button" class="icon-btn" id="flipVBtn" title="Espelhar vertical">⇵</button>
             <button type="button" class="icon-btn" id="rotateLBtn" title="Girar -90°">⟲</button>
             <button type="button" class="icon-btn" id="rotateRBtn" title="Girar +90°">⟳</button>
+            <button type="button" class="icon-btn" id="cropBtn" title="Cortar imagem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
             <span class="spacer"></span>
             <button type="button" class="icon-btn" id="resetBtn" title="Restaurar enquadramento">↺</button>
           </div>
@@ -982,6 +1043,32 @@
   </div>
 </div>
 
+<div class="magnifier-overlay" id="cropOverlay" hidden>
+  <div class="magnifier-box crop-box" role="dialog" aria-modal="true" aria-label="Cortar imagem">
+    <div class="crop-head">
+      <span>Cortar imagem</span>
+      <div class="mtools">
+        <button type="button" class="ghost" id="cropSquareBtn">1:1</button>
+        <button type="button" class="ghost" id="cropResetBtn">redefinir</button>
+        <button type="button" class="icon-btn" id="cropCloseBtn" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="crop-stage" id="cropStage">
+      <img id="cropImage" alt="Imagem original para corte">
+      <div class="crop-select" id="cropSelect">
+        <div class="crop-handle" data-handle="nw"></div>
+        <div class="crop-handle" data-handle="ne"></div>
+        <div class="crop-handle" data-handle="sw"></div>
+        <div class="crop-handle" data-handle="se"></div>
+      </div>
+    </div>
+    <div class="crop-actions">
+      <button type="button" class="ghost" id="cropCancelBtn">cancelar</button>
+      <button type="button" class="stamp" id="cropApplyBtn" style="transform: none;">Aplicar corte</button>
+    </div>
+  </div>
+</div>
+
 <div class="actionbar">
   <div class="actionbar-inner">
     <span class="status-text" id="statusText">Envie uma logo para começar</span>
@@ -1025,7 +1112,10 @@
   const IDIOM_LABEL = {iphone:"iPhone", ipad:"iPad", "ios-marketing":"App Store"};
 
   // ---------- State ----------
-  const state = { img:null, fileBaseName:"app", busy:false };
+  const state = { img:null, originalImg:null, fileBaseName:"app", busy:false };
+
+  function sourceW(src) { return src.naturalWidth || src.width; }
+  function sourceH(src) { return src.naturalHeight || src.height; }
 
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
@@ -1077,6 +1167,16 @@
   const platformSeg = $("platformSeg");
   const themeSeg = $("themeSeg");
   const tintedSegBtn = $("tintedSegBtn");
+  const cropBtn = $("cropBtn");
+  const cropOverlay = $("cropOverlay");
+  const cropStage = $("cropStage");
+  const cropImage = $("cropImage");
+  const cropSelect = $("cropSelect");
+  const cropSquareBtn = $("cropSquareBtn");
+  const cropResetBtn = $("cropResetBtn");
+  const cropCloseBtn = $("cropCloseBtn");
+  const cropCancelBtn = $("cropCancelBtn");
+  const cropApplyBtn = $("cropApplyBtn");
   const phoneScreen = $("phoneScreen");
   const phoneHomeGrid = $("phoneHomeGrid");
   const phoneDock = $("phoneDock");
@@ -1104,6 +1204,7 @@
     return {
       zoom: 1, offsetX: 0, offsetY: 0, rotation: 0, flipH: false, flipV: false,
       bgColor: "#ffffff", darkBgColor: "#000000", splashWidth: 350,
+      crop: { x: 0, y: 0, w: 1, h: 1 },
     };
   }
 
@@ -1111,6 +1212,23 @@
   const history = { stack: [cloneState(editState)], index: 0 };
 
   function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+
+  function applyCropFromState() {
+    const orig = state.originalImg;
+    if (!orig) return;
+    const c = editState.crop || { x: 0, y: 0, w: 1, h: 1 };
+    const ow = sourceW(orig), oh = sourceH(orig);
+    const isFull = c.x <= 0.0001 && c.y <= 0.0001 && c.w >= 0.9999 && c.h >= 0.9999;
+    if (isFull) { state.img = orig; return; }
+    const cx = Math.max(0, Math.round(c.x * ow));
+    const cy = Math.max(0, Math.round(c.y * oh));
+    const cw = Math.max(1, Math.min(ow - cx, Math.round(c.w * ow)));
+    const ch = Math.max(1, Math.min(oh - cy, Math.round(c.h * oh)));
+    const canvas = document.createElement("canvas");
+    canvas.width = cw; canvas.height = ch;
+    canvas.getContext("2d").drawImage(orig, cx, cy, cw, ch, 0, 0, cw, ch);
+    state.img = canvas;
+  }
 
   function applyStateToControls(s) {
     zoom.value = Math.round(s.zoom * 100);
@@ -1142,7 +1260,8 @@
     editState = cloneState(history.stack[history.index]);
     applyStateToControls(editState);
     updateHistoryButtons();
-    if (state.img) drawPreview();
+    applyCropFromState();
+    if (state.img) { metaDims.textContent = `${sourceW(state.img)} × ${sourceH(state.img)} px`; drawPreview(); }
   }
 
   function redo() {
@@ -1151,7 +1270,8 @@
     editState = cloneState(history.stack[history.index]);
     applyStateToControls(editState);
     updateHistoryButtons();
-    if (state.img) drawPreview();
+    applyCropFromState();
+    if (state.img) { metaDims.textContent = `${sourceW(state.img)} × ${sourceH(state.img)} px`; drawPreview(); }
   }
 
   undoBtn.addEventListener("click", undo);
@@ -1271,17 +1391,18 @@
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      state.img = img;
+      state.originalImg = img;
       state.fileBaseName = (opts && opts.baseName) || file.name.replace(/\.[a-z0-9]+$/i, "") || "app";
       editState = (opts && opts.editState) ? cloneState(opts.editState) : defaultEditState();
       if (!(opts && opts.editState)) detectBg(img);
+      applyCropFromState();
       applyStateToControls(editState);
       history.stack = [cloneState(editState)];
       history.index = 0;
       updateHistoryButtons();
       drawPreview();
       metaName.textContent = file.name.length > 28 ? file.name.slice(0, 25) + "…" : file.name;
-      metaDims.textContent = `${img.naturalWidth || "?"} × ${img.naturalHeight || "?"} px`;
+      metaDims.textContent = `${sourceW(state.img) || "?"} × ${sourceH(state.img) || "?"} px`;
       previewStage.classList.add("show");
       srcState.textContent = "carregada";
       generateBtn.disabled = false;
@@ -1301,9 +1422,9 @@
     ctx.fillStyle = editState.bgColor;
     ctx.fillRect(0, 0, size, size);
 
-    const containScale = Math.min(size / img.naturalWidth, size / img.naturalHeight) || 1;
+    const containScale = Math.min(size / sourceW(img), size / sourceH(img)) || 1;
     const scale = containScale * DEFAULT_FILL * editState.zoom;
-    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    const w = sourceW(img) * scale, h = sourceH(img) * scale;
 
     ctx.save();
     ctx.translate(size / 2 + editState.offsetX, size / 2 + editState.offsetY);
@@ -1344,9 +1465,9 @@
     const fillColor = resolveFill(opts.fill);
     if (fillColor) { ctx.fillStyle = fillColor; ctx.fillRect(0, 0, size, size); }
     const ratio = opts.ratio || 1;
-    const containScale = Math.min(size / img.naturalWidth, size / img.naturalHeight) || 1;
+    const containScale = Math.min(size / sourceW(img), size / sourceH(img)) || 1;
     const scale = containScale * DEFAULT_FILL * editState.zoom * ratio;
-    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    const w = sourceW(img) * scale, h = sourceH(img) * scale;
     ctx.save();
     ctx.translate(size / 2 + editState.offsetX * ratio * (size / MASTER), size / 2 + editState.offsetY * ratio * (size / MASTER));
     ctx.rotate((editState.rotation * Math.PI) / 180);
@@ -1588,12 +1709,130 @@
 
   resetBtn.addEventListener("click", () => {
     if (!state.img) return;
-    const kept = editState.bgColor;
-    editState = defaultEditState();
-    editState.bgColor = kept;
+    const kept = { bgColor: editState.bgColor, darkBgColor: editState.darkBgColor, splashWidth: editState.splashWidth, crop: editState.crop };
+    editState = Object.assign(defaultEditState(), kept);
     applyStateToControls(editState);
     drawPreview();
     commitHistory();
+  });
+
+  // ---------- Crop modal ----------
+  let cropDrag = null;
+
+  function cropRectFromEditState() {
+    const c = editState.crop || { x: 0, y: 0, w: 1, h: 1 };
+    const imgRect = cropImage.getBoundingClientRect();
+    const stageRect = cropStage.getBoundingClientRect();
+    return {
+      left: (imgRect.left - stageRect.left) + c.x * imgRect.width,
+      top: (imgRect.top - stageRect.top) + c.y * imgRect.height,
+      width: c.w * imgRect.width,
+      height: c.h * imgRect.height,
+    };
+  }
+
+  function placeCropSelect(rect) {
+    cropSelect.style.left = rect.left + "px";
+    cropSelect.style.top = rect.top + "px";
+    cropSelect.style.width = rect.width + "px";
+    cropSelect.style.height = rect.height + "px";
+  }
+
+  function openCropModal() {
+    if (!state.originalImg) return;
+    cropOverlay.hidden = false;
+    cropImage.onload = () => placeCropSelect(cropRectFromEditState());
+    cropImage.src = state.originalImg.src || "";
+    if (cropImage.complete) placeCropSelect(cropRectFromEditState());
+  }
+
+  function closeCropModal() { cropOverlay.hidden = true; cropDrag = null; }
+
+  function clampSelectRect(rect) {
+    const imgRect = cropImage.getBoundingClientRect();
+    const stageRect = cropStage.getBoundingClientRect();
+    const minX = imgRect.left - stageRect.left, minY = imgRect.top - stageRect.top;
+    const maxX = minX + imgRect.width, maxY = minY + imgRect.height;
+    const minSize = 24;
+    let { left, top, width, height } = rect;
+    width = Math.max(minSize, Math.min(width, maxX - minX));
+    height = Math.max(minSize, Math.min(height, maxY - minY));
+    left = Math.max(minX, Math.min(left, maxX - width));
+    top = Math.max(minY, Math.min(top, maxY - height));
+    return { left, top, width, height };
+  }
+
+  cropBtn.addEventListener("click", openCropModal);
+  cropCloseBtn.addEventListener("click", closeCropModal);
+  cropCancelBtn.addEventListener("click", closeCropModal);
+  cropOverlay.addEventListener("click", (e) => { if (e.target === cropOverlay) closeCropModal(); });
+
+  cropResetBtn.addEventListener("click", () => {
+    placeCropSelect(clampSelectRect({
+      left: (cropImage.getBoundingClientRect().left - cropStage.getBoundingClientRect().left),
+      top: (cropImage.getBoundingClientRect().top - cropStage.getBoundingClientRect().top),
+      width: cropImage.getBoundingClientRect().width,
+      height: cropImage.getBoundingClientRect().height,
+    }));
+  });
+
+  cropSquareBtn.addEventListener("click", () => {
+    const imgRect = cropImage.getBoundingClientRect();
+    const stageRect = cropStage.getBoundingClientRect();
+    const size = Math.min(imgRect.width, imgRect.height);
+    const left = (imgRect.left - stageRect.left) + (imgRect.width - size) / 2;
+    const top = (imgRect.top - stageRect.top) + (imgRect.height - size) / 2;
+    placeCropSelect(clampSelectRect({ left, top, width: size, height: size }));
+  });
+
+  cropSelect.addEventListener("pointerdown", (e) => {
+    if (e.target.classList.contains("crop-handle")) {
+      cropDrag = { mode: "resize", handle: e.target.dataset.handle, startX: e.clientX, startY: e.clientY, rect: cropSelect.getBoundingClientRect(), stageRect: cropStage.getBoundingClientRect() };
+    } else {
+      cropDrag = { mode: "move", startX: e.clientX, startY: e.clientY, rect: cropSelect.getBoundingClientRect(), stageRect: cropStage.getBoundingClientRect() };
+    }
+    cropSelect.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  cropStage.addEventListener("pointermove", (e) => {
+    if (!cropDrag) return;
+    const dx = e.clientX - cropDrag.startX, dy = e.clientY - cropDrag.startY;
+    const r = cropDrag.rect, sr = cropDrag.stageRect;
+    let next;
+    if (cropDrag.mode === "move") {
+      next = { left: (r.left - sr.left) + dx, top: (r.top - sr.top) + dy, width: r.width, height: r.height };
+    } else {
+      let left = r.left - sr.left, top = r.top - sr.top, right = left + r.width, bottom = top + r.height;
+      if (cropDrag.handle.includes("n")) top += dy;
+      if (cropDrag.handle.includes("s")) bottom += dy;
+      if (cropDrag.handle.includes("w")) left += dx;
+      if (cropDrag.handle.includes("e")) right += dx;
+      next = { left: Math.min(left, right - 10), top: Math.min(top, bottom - 10), width: Math.max(10, right - left), height: Math.max(10, bottom - top) };
+    }
+    placeCropSelect(clampSelectRect(next));
+  });
+
+  function endCropDrag() { cropDrag = null; }
+  cropStage.addEventListener("pointerup", endCropDrag);
+  cropStage.addEventListener("pointercancel", endCropDrag);
+
+  cropApplyBtn.addEventListener("click", () => {
+    const imgRect = cropImage.getBoundingClientRect();
+    const selRect = cropSelect.getBoundingClientRect();
+    const fx = Math.max(0, Math.min(1, (selRect.left - imgRect.left) / imgRect.width));
+    const fy = Math.max(0, Math.min(1, (selRect.top - imgRect.top) / imgRect.height));
+    const fw = Math.max(0.01, Math.min(1 - fx, selRect.width / imgRect.width));
+    const fh = Math.max(0.01, Math.min(1 - fy, selRect.height / imgRect.height));
+    const kept = { bgColor: editState.bgColor, darkBgColor: editState.darkBgColor, splashWidth: editState.splashWidth };
+    editState = Object.assign(defaultEditState(), kept, { crop: { x: fx, y: fy, w: fw, h: fh } });
+    applyCropFromState();
+    applyStateToControls(editState);
+    metaDims.textContent = `${sourceW(state.img)} × ${sourceH(state.img)} px`;
+    drawPreview();
+    commitHistory();
+    closeCropModal();
+    showStatus("Corte aplicado.");
   });
 
   let dragging = false, dragStartX = 0, dragStartY = 0, dragOffX = 0, dragOffY = 0, dragMoved = false;
@@ -1764,7 +2003,7 @@
 
   async function buildMasters(img, opts) {
     const es = opts.editState;
-    const origW = img.naturalWidth, origH = img.naturalHeight;
+    const origW = sourceW(img), origH = sourceH(img);
     let sw = origW, sh = origH;
     if (Math.max(sw, sh) > MAX_SRC) {
       const scale = MAX_SRC / Math.max(sw, sh);
@@ -2114,9 +2353,11 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
     }
     const img = new Image();
     img.onload = () => {
-      state.img = img;
+      state.originalImg = img;
       state.fileBaseName = draft.fileBaseName || "app";
       editState = cloneState(draft.editState || defaultEditState());
+      if (!editState.crop) editState.crop = { x: 0, y: 0, w: 1, h: 1 };
+      applyCropFromState();
       applyStateToControls(editState);
       history.stack = [cloneState(editState)];
       history.index = 0;
@@ -2127,7 +2368,7 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
       previewBox.classList.toggle("show-safezone", adaptiveToggle.checked);
       drawPreview();
       metaName.textContent = draft.fileBaseName || "rascunho";
-      metaDims.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+      metaDims.textContent = `${sourceW(state.img)} × ${sourceH(state.img)} px`;
       previewStage.classList.add("show");
       srcState.textContent = "carregada";
       generateBtn.disabled = false;
@@ -2147,10 +2388,10 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
     if (!state.img) { showStatus("Envie uma logo antes de salvar um rascunho.", "error"); return; }
     try {
       const cap = 1024;
-      const img = state.img;
-      const scale = Math.min(1, cap / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const img = state.originalImg || state.img;
+      const scale = Math.min(1, cap / Math.max(sourceW(img), sourceH(img)));
+      const w = Math.max(1, Math.round(sourceW(img) * scale));
+      const h = Math.max(1, Math.round(sourceH(img) * scale));
       const c = document.createElement("canvas");
       c.width = w; c.height = h;
       const ctx = c.getContext("2d");
