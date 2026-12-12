@@ -421,6 +421,145 @@
   .magnifier-stage canvas { width: 100%; height: 100%; image-rendering: auto; }
   .magnifier-stage canvas.pixelated { image-rendering: pixelated; }
 
+  .mockup-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    font: inherit;
+    font-size: 0.8rem;
+    border: none;
+    background: none;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active { background: var(--ink); color: var(--paper); }
+  .seg-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .seg-btn[hidden] { display: none; }
+
+  .phone-stage {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+  }
+
+  .phone-frame {
+    width: 240px;
+    height: 500px;
+    background: #0b0b0c;
+    border-radius: 40px;
+    padding: 10px;
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--ink) 30%, transparent);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 20px;
+    background: #0b0b0c;
+    border-radius: 12px;
+    z-index: 5;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 30px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #e4e6ea;
+    transition: background 0.2s;
+  }
+
+  .phone-screen.theme-dark { background: #1c1c1e; }
+
+  .phone-statusbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 20px 0;
+    font-size: 10.5px;
+    font-family: "IBM Plex Mono", monospace;
+    color: #1c1c1e;
+  }
+
+  .phone-screen.theme-dark .phone-statusbar { color: #f2f2f2; }
+
+  .phone-homegrid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 26px 16px 6px;
+    align-content: start;
+  }
+
+  .phone-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+  .phone-tile .icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 22%;
+    overflow: hidden;
+    background: color-mix(in srgb, #8a8f98 55%, transparent);
+  }
+
+  .phone-tile.android .icon-box { border-radius: 50%; }
+  .phone-tile .icon-box canvas { width: 100%; height: 100%; display: block; }
+  .phone-tile .tile-label { font-size: 7px; color: #1c1c1e; opacity: 0.75; }
+  .phone-screen.theme-dark .phone-tile .tile-label { color: #f2f2f2; }
+
+  .phone-dock {
+    margin: 0 12px 14px;
+    padding: 9px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .phone-screen.theme-dark .phone-dock { background: rgba(0, 0, 0, 0.3); }
+
+  .phone-dock .icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 22%;
+    overflow: hidden;
+    background: color-mix(in srgb, #8a8f98 55%, transparent);
+  }
+
+  .phone-dock.android .icon-box { border-radius: 50%; }
+
+  .phone-splash {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .controls { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; }
 
   .field label {
@@ -720,6 +859,23 @@
           </div>
 
           <div class="field">
+            <label for="darkBgColor">Fundo escuro (dark mode / splash)</label>
+            <div class="color-row">
+              <input type="color" id="darkBgColor" value="#000000">
+              <span class="color-value" id="darkBgColorValue">#000000</span>
+            </div>
+            <p class="hint">Usado no ícone iOS em modo escuro e no fundo escuro do splash screen.</p>
+          </div>
+
+          <div class="field">
+            <label for="splashWidth">Largura do splash (imageWidth)</label>
+            <div class="range-row">
+              <input type="number" id="splashWidth" min="80" max="800" step="10" value="350" style="width: 90px; font-family: 'IBM Plex Mono', monospace;">
+              <span class="hint" style="margin:0;">pontos (px lógicos), igual ao <code>imageWidth</code> do expo-splash-screen</span>
+            </div>
+          </div>
+
+          <div class="field">
             <div class="color-row" style="justify-content: space-between;">
               <button type="button" class="ghost" id="saveDraftBtn">salvar rascunho</button>
               <span class="hint" id="draftStatus" style="margin:0;"></span>
@@ -739,6 +895,14 @@
             <div>
               <div class="t-label">Ícone adaptável do Android (Android 8+)</div>
               <div class="t-hint">Gera as camadas de primeiro plano e a cor de fundo separadas, no formato que o Android Studio usa desde a API 26.</div>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <input type="checkbox" id="expoToggle" checked>
+            <div>
+              <div class="t-label">Pacote Expo / React Native</div>
+              <div class="t-hint">Gera ios-light/dark/tinted.png, adaptive-icon.png e splash-icon-light/dark.png, prontos para colar em <code>app.config.js</code>, com o trecho de configuração já preenchido.</div>
             </div>
           </div>
         </div>
@@ -765,6 +929,40 @@
           </div>
           <div class="rows" id="androidRows"></div>
           <p class="sheet-note">Pasta <code>android/</code> com <code>mipmap-*</code>, ícone adaptável e <code>playstore-icon.png</code> — copie para <code>app/src/main/res/</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-inner">
+        <div class="sheet-head">
+          <h2>Mockup</h2>
+          <span class="count">como fica instalado</span>
+        </div>
+
+        <div class="mockup-toolbar">
+          <div class="segmented" id="platformSeg">
+            <button type="button" class="seg-btn active" data-platform="ios">iOS</button>
+            <button type="button" class="seg-btn" data-platform="android">Android</button>
+            <button type="button" class="seg-btn" data-platform="splash">Splash</button>
+          </div>
+          <div class="segmented" id="themeSeg">
+            <button type="button" class="seg-btn active" data-theme="light">Claro</button>
+            <button type="button" class="seg-btn" data-theme="dark">Escuro</button>
+            <button type="button" class="seg-btn" data-theme="tinted" id="tintedSegBtn">Tintado</button>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone-frame">
+            <div class="phone-notch" id="phoneNotch"></div>
+            <div class="phone-screen" id="phoneScreen">
+              <div class="phone-statusbar"><span>9:41</span><span>••• 5G 🔋</span></div>
+              <div class="phone-homegrid" id="phoneHomeGrid"></div>
+              <div class="phone-dock" id="phoneDock"></div>
+              <div class="phone-splash" id="phoneSplash" hidden><canvas id="splashCanvas"></canvas></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -872,23 +1070,41 @@
   const magnifierCanvas = $("magnifierCanvas");
   const magnifierClose = $("magnifierClose");
   const magnifierToggle = $("magnifierToggle");
+  const darkBgColor = $("darkBgColor");
+  const darkBgColorValue = $("darkBgColorValue");
+  const splashWidth = $("splashWidth");
+  const expoToggle = $("expoToggle");
+  const platformSeg = $("platformSeg");
+  const themeSeg = $("themeSeg");
+  const tintedSegBtn = $("tintedSegBtn");
+  const phoneScreen = $("phoneScreen");
+  const phoneHomeGrid = $("phoneHomeGrid");
+  const phoneDock = $("phoneDock");
+  const phoneSplash = $("phoneSplash");
+  const splashCanvas = $("splashCanvas");
 
   const PREVIEW_SIZES = [
-    { key: "ios1024", label: "App Store", size: 1024, bg: true },
-    { key: "ios180", label: "iPhone @3x", size: 180, bg: true },
-    { key: "ios120", label: "Spotlight", size: 120, bg: true },
-    { key: "ios29", label: "Ajustes (iOS)", size: 29, bg: true },
-    { key: "android192", label: "Android xxxhdpi", size: 192, bg: true },
-    { key: "android48", label: "Android mdpi", size: 48, bg: true },
-    { key: "adaptive", label: "Adaptável · área segura", size: 192, bg: false, ratio: ADAPTIVE_SAFE_RATIO },
-    { key: "play512", label: "Play Store", size: 512, bg: true },
+    { key: "ios1024", label: "App Store", size: 1024, fill: "auto" },
+    { key: "ios180", label: "iPhone @3x", size: 180, fill: "auto" },
+    { key: "ios120", label: "Spotlight", size: 120, fill: "auto" },
+    { key: "ios29", label: "Ajustes (iOS)", size: 29, fill: "auto" },
+    { key: "iosDark", label: "iOS escuro", size: 120, fill: "auto-dark" },
+    { key: "iosTinted", label: "iOS tintado", size: 120, fill: "auto", grayscale: true },
+    { key: "android192", label: "Android xxxhdpi", size: 192, fill: "auto" },
+    { key: "android48", label: "Android mdpi", size: 48, fill: "auto" },
+    { key: "adaptive", label: "Adaptável · área segura", size: 192, fill: null, ratio: ADAPTIVE_SAFE_RATIO },
+    { key: "splash", label: "Splash (logo)", size: 180, fill: null },
+    { key: "play512", label: "Play Store", size: 512, fill: "auto" },
   ];
 
   const DEFAULT_FILL = 0.82;
   const DRAFT_KEY = "icon-foundry-draft-v1";
 
   function defaultEditState() {
-    return { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0, flipH: false, flipV: false, bgColor: "#ffffff" };
+    return {
+      zoom: 1, offsetX: 0, offsetY: 0, rotation: 0, flipH: false, flipV: false,
+      bgColor: "#ffffff", darkBgColor: "#000000", splashWidth: 350,
+    };
   }
 
   let editState = defaultEditState();
@@ -903,6 +1119,9 @@
     rotationValue.textContent = (s.rotation > 0 ? "+" : "") + s.rotation + "°";
     bgColor.value = s.bgColor;
     bgColorValue.textContent = s.bgColor.toUpperCase();
+    darkBgColor.value = s.darkBgColor;
+    darkBgColorValue.textContent = s.darkBgColor.toUpperCase();
+    splashWidth.value = s.splashWidth;
   }
 
   function updateHistoryButtons() {
@@ -1096,15 +1315,34 @@
     ctx.restore();
 
     renderSizePreviews();
+    renderMockup();
   }
 
   // ---------- Real-size preview rack + magnifier ----------
+  function resolveFill(fill) {
+    if (fill === "auto") return editState.bgColor;
+    if (fill === "auto-dark") return editState.darkBgColor;
+    if (typeof fill === "string") return fill;
+    return null;
+  }
+
+  function applyGrayscale(ctx, w, h) {
+    const data = ctx.getImageData(0, 0, w, h);
+    const d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      d[i] = d[i + 1] = d[i + 2] = gray;
+    }
+    ctx.putImageData(data, 0, 0);
+  }
+
   function renderComposedOnto(canvas, size, opts) {
     const img = state.img;
     canvas.width = size; canvas.height = size;
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, size, size);
-    if (opts.bg) { ctx.fillStyle = editState.bgColor; ctx.fillRect(0, 0, size, size); }
+    const fillColor = resolveFill(opts.fill);
+    if (fillColor) { ctx.fillStyle = fillColor; ctx.fillRect(0, 0, size, size); }
     const ratio = opts.ratio || 1;
     const containScale = Math.min(size / img.naturalWidth, size / img.naturalHeight) || 1;
     const scale = containScale * DEFAULT_FILL * editState.zoom * ratio;
@@ -1117,6 +1355,7 @@
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
+    if (opts.grayscale) applyGrayscale(ctx, size, size);
   }
 
   const rackCanvases = new Map();
@@ -1176,6 +1415,117 @@
   });
 
   buildSizeRack();
+
+  // ---------- Phone mockup ----------
+  const DUMMY_COLORS = ["#8a8f98", "#c97b63", "#5b8c6b", "#6b7fd1", "#d1a85b", "#9a6bd1", "#5bacc9"];
+  let mockupPlatform = "ios";
+  let mockupTheme = "light";
+
+  function renderAndroidTile(canvas, size) {
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = editState.bgColor;
+    ctx.fillRect(0, 0, size, size);
+    const tmp = document.createElement("canvas");
+    renderComposedOnto(tmp, size, { fill: null, ratio: ADAPTIVE_SAFE_RATIO });
+    ctx.drawImage(tmp, 0, 0);
+  }
+
+  function makeMockupTile(real, isAndroid, iosFillOpts) {
+    const tile = document.createElement("div");
+    tile.className = "phone-tile" + (isAndroid ? " android" : "");
+    const box = document.createElement("div");
+    box.className = "icon-box";
+    if (real && state.img) {
+      const c = document.createElement("canvas");
+      if (isAndroid) renderAndroidTile(c, 96);
+      else renderComposedOnto(c, 96, iosFillOpts);
+      box.appendChild(c);
+    } else {
+      box.style.background = DUMMY_COLORS[Math.floor(Math.random() * DUMMY_COLORS.length)];
+    }
+    tile.appendChild(box);
+    const label = document.createElement("span");
+    label.className = "tile-label";
+    label.textContent = (real && state.img) ? "Seu app" : " ";
+    tile.appendChild(label);
+    return tile;
+  }
+
+  function renderMockup() {
+    const isAndroid = mockupPlatform === "android";
+    const isSplash = mockupPlatform === "splash";
+
+    phoneScreen.classList.toggle("theme-dark", mockupTheme === "dark");
+    phoneSplash.hidden = !isSplash;
+    phoneHomeGrid.style.display = isSplash ? "none" : "";
+    phoneDock.style.display = isSplash ? "none" : "";
+
+    if (isSplash) {
+      const bg = mockupTheme === "dark" ? editState.darkBgColor : editState.bgColor;
+      phoneSplash.style.background = bg;
+      if (state.img) {
+        renderComposedOnto(splashCanvas, 256, { fill: null, ratio: 1 });
+        const screenWidth = phoneScreen.clientWidth || 220;
+        const dispW = Math.min(screenWidth * 0.92, (Number(splashWidth.value) / 390) * screenWidth);
+        splashCanvas.style.width = dispW + "px";
+        splashCanvas.style.height = dispW + "px";
+      }
+      return;
+    }
+
+    const iosFillOpts = mockupTheme === "tinted"
+      ? { fill: "auto", ratio: 1, grayscale: true }
+      : { fill: mockupTheme === "dark" ? "auto-dark" : "auto", ratio: 1 };
+
+    phoneHomeGrid.innerHTML = "";
+    phoneDock.innerHTML = "";
+    phoneDock.classList.toggle("android", isAndroid);
+
+    const REAL_INDEX = 1;
+    for (let i = 0; i < 8; i++) {
+      phoneHomeGrid.appendChild(makeMockupTile(i === REAL_INDEX, isAndroid, iosFillOpts));
+    }
+    phoneDock.appendChild(makeMockupTile(true, isAndroid, iosFillOpts));
+    for (let i = 0; i < 3; i++) phoneDock.appendChild(makeMockupTile(false, isAndroid, iosFillOpts));
+  }
+
+  platformSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    mockupPlatform = btn.dataset.platform;
+    platformSeg.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    tintedSegBtn.hidden = mockupPlatform !== "ios";
+    if (mockupPlatform !== "ios" && mockupTheme === "tinted") {
+      mockupTheme = "light";
+      themeSeg.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.theme === "light"));
+    }
+    renderMockup();
+  });
+
+  themeSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    mockupTheme = btn.dataset.theme;
+    themeSeg.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderMockup();
+  });
+
+  darkBgColor.addEventListener("input", () => {
+    darkBgColorValue.textContent = darkBgColor.value.toUpperCase();
+    editState.darkBgColor = darkBgColor.value;
+    if (state.img) drawPreview();
+  });
+  darkBgColor.addEventListener("change", () => commitHistory());
+
+  splashWidth.addEventListener("input", () => {
+    editState.splashWidth = Number(splashWidth.value);
+    if (state.img) renderMockup();
+  });
+  splashWidth.addEventListener("change", () => commitHistory());
+
+  renderMockup();
 
   function detectBg(img) {
     const c = document.createElement("canvas");
@@ -1463,8 +1813,15 @@
 
     const flat = compose(1, opts.bgColor);
     const adaptive = compose(ADAPTIVE_SAFE_RATIO, null);
+    const dark = compose(1, opts.darkBgColor);
+    const splash = compose(1, null);
 
-    return { flat, adaptive };
+    const tinted = document.createElement("canvas");
+    tinted.width = MASTER; tinted.height = MASTER;
+    tinted.getContext("2d").drawImage(flat, 0, 0);
+    applyGrayscale(tinted.getContext("2d"), MASTER, MASTER);
+
+    return { flat, adaptive, dark, tinted, splash };
   }
 
   // ---------- ZIP writer (store method) ----------
@@ -1555,6 +1912,41 @@
 `;
   }
 
+  function buildExpoSnippet(opts) {
+    return `// Cole dentro do objeto "expo" do seu app.config.js
+// (as imagens já vêm na pasta expo/src/assets/images/)
+{
+  ios: {
+    icon: {
+      light: './src/assets/images/ios-light.png',
+      dark: './src/assets/images/ios-dark.png',
+      tinted: './src/assets/images/ios-tinted.png',
+    },
+  },
+  android: {
+    adaptiveIcon: {
+      foregroundImage: './src/assets/images/adaptive-icon.png',
+      backgroundColor: '${opts.bgColor.toLowerCase()}',
+    },
+  },
+  plugins: [
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '${opts.bgColor.toLowerCase()}',
+        image: './src/assets/images/splash-icon-light.png',
+        dark: {
+          backgroundColor: '${opts.darkBgColor.toLowerCase()}',
+          image: './src/assets/images/splash-icon-dark.png',
+        },
+        imageWidth: ${opts.editState.splashWidth},
+      },
+    ],
+  ],
+}
+`;
+  }
+
   function buildReadme() {
     return `FUNDIÇÃO DE ÍCONES — pacote gerado
 ===================================
@@ -1578,6 +1970,12 @@ android/values/ic_launcher_background.xml
 
 android/playstore-icon.png
   Envie manualmente em Play Console > Presença na loja > Ícone do app.
+
+expo/src/assets/images/*.png
+expo/app.config.snippet.js
+  Para projetos Expo/React Native: copie as imagens para dentro de
+  src/assets/images/ no seu projeto e cole o trecho de
+  app.config.snippet.js dentro do seu app.config.js.
 
 Gerado em ${new Date().toLocaleString("pt-BR")}.
 `;
@@ -1604,9 +2002,10 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
       const opts = {
         editState: cloneState(editState),
         bgColor: editState.bgColor,
+        darkBgColor: editState.darkBgColor,
         useLanczos: lanczosToggle.checked,
       };
-      const { flat, adaptive } = await buildMasters(state.img, opts);
+      const { flat, adaptive, dark, tinted, splash } = await buildMasters(state.img, opts);
       const zip = new ZipBuilder();
 
       const iosCache = new Map();
@@ -1644,6 +2043,18 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
         zip.addFile("android/mipmap-anydpi-v26/ic_launcher.xml", strToBytes(ADAPTIVE_XML));
         zip.addFile("android/mipmap-anydpi-v26/ic_launcher_round.xml", strToBytes(ADAPTIVE_XML));
         zip.addFile("android/values/ic_launcher_background.xml", strToBytes(buildBackgroundXml(opts.bgColor)));
+      }
+
+      if (expoToggle.checked) {
+        const base = "expo/src/assets/images/";
+        zip.addFile(base + "ios-light.png", await canvasToBytes(flat));
+        zip.addFile(base + "ios-dark.png", await canvasToBytes(dark));
+        zip.addFile(base + "ios-tinted.png", await canvasToBytes(tinted));
+        zip.addFile(base + "adaptive-icon.png", await canvasToBytes(adaptive));
+        const splashBytes = await canvasToBytes(splash);
+        zip.addFile(base + "splash-icon-light.png", splashBytes);
+        zip.addFile(base + "splash-icon-dark.png", splashBytes);
+        zip.addFile("expo/app.config.snippet.js", strToBytes(buildExpoSnippet(opts)));
       }
 
       zip.addFile("README.txt", strToBytes(buildReadme()));
