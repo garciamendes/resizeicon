@@ -965,6 +965,7 @@
               <input type="number" id="splashWidth" min="80" max="800" step="10" value="350" style="width: 90px; font-family: 'IBM Plex Mono', monospace;">
               <span class="hint" style="margin:0;">pontos (px lógicos), igual ao <code>imageWidth</code> do expo-splash-screen</span>
             </div>
+            <p class="hint">No Android 12+, o sistema mostra a splash numa área quadrada com zona segura — por isso a logo sai com uma margem generosa aqui, do mesmo jeito que no ícone adaptável.</p>
           </div>
 
           <div class="field">
@@ -1233,7 +1234,7 @@
   ];
 
   const DEFAULT_FILL = 0.82;
-  const SPLASH_FILL = 0.78;
+  const SPLASH_FILL = 0.58;
   const DRAFT_KEY = "icon-foundry-draft-v1";
 
   function defaultEditState() {
