@@ -1,0 +1,1771 @@
+<title>Fundição de Ícones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --paper: #faf7f0;
+    --paper-raised: #ffffff;
+    --ink: #16202c;
+    --muted: #5c6e7a;
+    --rule: #c7d3da;
+    --rule-strong: #9fb0bb;
+    --accent: #e8562a;
+    --accent-ink: #fff8f0;
+    --good: #2f7d5c;
+    --bad: #c23b3b;
+    --focus: #1f6fb2;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0f1a26;
+      --paper-raised: #14212f;
+      --ink: #e9f0f4;
+      --muted: #93a8b6;
+      --rule: #2a4052;
+      --rule-strong: #3c5a70;
+      --accent: #ff7a47;
+      --accent-ink: #19120c;
+      --good: #5fcf9c;
+      --bad: #ff7a7a;
+      --focus: #6fb4e8;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #0f1a26;
+    --paper-raised: #14212f;
+    --ink: #e9f0f4;
+    --muted: #93a8b6;
+    --rule: #2a4052;
+    --rule-strong: #3c5a70;
+    --accent: #ff7a47;
+    --accent-ink: #19120c;
+    --good: #5fcf9c;
+    --bad: #ff7a7a;
+    --focus: #6fb4e8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--rule) 35%, transparent) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--rule) 35%, transparent) 0 1px, transparent 1px 28px),
+      var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+
+  a { color: var(--focus); }
+
+  ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 40px) 120px;
+  }
+
+  header.masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 28px;
+    margin-bottom: 32px;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .sub {
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 1.02rem;
+    margin: 0;
+  }
+
+  .specline {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 880px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: 7px; left: 7px; right: 7px; bottom: 7px;
+    border: 1px solid var(--rule);
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  .panel-inner {
+    position: relative;
+    padding: 22px;
+  }
+
+  .panel-title {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .dropzone {
+    border: 2px dashed var(--rule-strong);
+    border-radius: 4px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+
+  .dropzone:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .dropzone svg { width: 34px; height: 34px; color: var(--muted); }
+  .dropzone strong { display: block; margin-top: 10px; font-size: 0.95rem; }
+  .dropzone span { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+
+  .draft-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: color-mix(in srgb, var(--focus) 10%, transparent);
+    border: 1px solid var(--focus);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+  }
+
+  .draft-banner.show { display: flex; }
+  .draft-banner .dbtns { display: flex; gap: 8px; flex-shrink: 0; }
+
+  .preview-stage {
+    margin-top: 18px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .preview-stage.show { display: flex; }
+
+  .preview-box {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    background-image:
+      linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--ink) 6%, transparent) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--ink) 6%, transparent) 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .preview-box.dragging { cursor: grabbing; }
+  .preview-box canvas { max-width: 100%; max-height: 100%; }
+
+  .preview-box .safezone {
+    position: absolute;
+    inset: 19%;
+    border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .preview-box.show-safezone .safezone { opacity: 1; }
+
+  .edit-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .edit-toolbar .spacer { flex: 1; }
+
+  button.icon-btn {
+    font: inherit;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  button.icon-btn:hover:not(:disabled) { border-color: var(--focus); }
+  button.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.icon-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.icon-btn svg { width: 15px; height: 15px; }
+
+  .preview-meta {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rack-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 16px;
+    margin-bottom: 8px;
+  }
+
+  .rack-head span:first-child {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .rack-head span:last-child {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .size-rack {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 10px;
+  }
+
+  .size-chip {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: zoom-in;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font: inherit;
+    color: var(--ink);
+  }
+
+  .size-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .chip-swatch {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background-image:
+      linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--ink) 6%, transparent) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--ink) 6%, transparent) 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.12s;
+  }
+
+  .size-chip:hover .chip-swatch { border-color: var(--focus); }
+  .chip-swatch canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+
+  .chip-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .chip-label b {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 0.72rem;
+  }
+
+  .magnifier-overlay {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+
+  .magnifier-overlay[hidden] { display: none; }
+
+  .magnifier-box {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    padding: 16px;
+    max-width: min(90vw, 520px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .magnifier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .magnifier-head .mtools { display: flex; gap: 8px; align-items: center; }
+
+  .magnifier-stage {
+    width: min(70vw, 440px);
+    height: min(70vw, 440px);
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    background-image:
+      linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--ink) 6%, transparent) 75%),
+      linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--ink) 6%, transparent) 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 0 11px, 11px -11px, -11px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .magnifier-stage canvas { width: 100%; height: 100%; image-rendering: auto; }
+  .magnifier-stage canvas.pixelated { image-rendering: pixelated; }
+
+  .controls { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  .field label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .field .hint { font-size: 0.78rem; color: var(--muted); margin-top: 5px; }
+
+  .color-row { display: flex; align-items: center; gap: 10px; }
+
+  input[type="color"] {
+    width: 42px; height: 34px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    padding: 2px;
+    background: var(--paper-raised);
+    cursor: pointer;
+  }
+
+  .color-value {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  button.ghost {
+    font: inherit;
+    font-size: 0.78rem;
+    color: var(--focus);
+    background: none;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  button.ghost:hover { border-color: var(--focus); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  .range-row output {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.85rem;
+    min-width: 38px;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .toggle-row input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
+  .toggle-row .t-label { font-size: 0.88rem; font-weight: 500; }
+  .toggle-row .t-hint { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .sheets { display: flex; flex-direction: column; gap: 22px; }
+
+  .sheet-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sheet-head h2 {
+    font-family: "Big Shoulders Display", sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin: 0;
+  }
+
+  .sheet-head .count {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 34px 1fr auto 18px;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.86rem;
+  }
+
+  .swatch {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background-image:
+      linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%),
+      linear-gradient(-45deg, color-mix(in srgb, var(--ink) 6%, transparent) 25%, transparent 25%);
+    background-size: 10px 10px;
+    background-position: 0 0, 5px 0;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .swatch img { width: 100%; height: 100%; object-fit: contain; }
+
+  .row .px {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.82rem;
+    color: var(--muted);
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .row .status { width: 9px; height: 9px; border-radius: 50%; background: var(--rule-strong); justify-self: center; }
+  .row.ready .status { background: var(--good); }
+
+  .sheet-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .actionbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding: 14px 16px;
+    background: linear-gradient(to top, var(--paper) 55%, transparent);
+    pointer-events: none;
+  }
+
+  .actionbar-inner {
+    pointer-events: auto;
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 8px 10px 8px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 18%, transparent);
+    max-width: calc(100% - 20px);
+  }
+
+  .status-text {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-text.success { color: var(--good); }
+  .status-text.error { color: var(--bad); }
+
+  button.stamp {
+    font-family: "Big Shoulders Display", sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    padding: 12px 26px;
+    cursor: pointer;
+    transform: rotate(-1deg);
+    transition: transform 0.12s ease, filter 0.12s ease;
+    white-space: nowrap;
+  }
+
+  button.stamp:hover:not(:disabled) { transform: rotate(-1deg) scale(1.03); filter: brightness(1.05); }
+  button.stamp:active:not(:disabled) { transform: rotate(0deg) scale(0.98); }
+  button.stamp:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  button.stamp:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    button.stamp { transition: none; transform: none !important; }
+  }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    .actionbar-inner { flex-direction: column; align-items: stretch; padding: 14px; border-radius: 16px; }
+    .status-text { white-space: normal; text-align: center; }
+    button.stamp { text-align: center; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">Sistema de ícones · App Store &amp; Google Play</div>
+    <h1>Fundição de Ícones</h1>
+    <p class="sub">Envie uma logo, ajuste o enquadramento e gere o conjunto completo de ícones — já nos tamanhos, pastas e arquivos que o Xcode e o Android Studio esperam.</p>
+    <p class="specline">iOS: 13 resoluções · Android: 5 densidades + ícone adaptável + Play Store</p>
+  </header>
+
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-inner">
+        <p class="panel-title"><span>01 · Origem</span><span id="srcState">aguardando</span></p>
+
+        <div class="draft-banner" id="draftBanner">
+          <span id="draftBannerText">Rascunho encontrado</span>
+          <div class="dbtns">
+            <button type="button" class="ghost" id="restoreDraftBtn">restaurar</button>
+            <button type="button" class="ghost" id="discardDraftBtn">descartar</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Enviar logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0L7 9m5-5l5 5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Arraste a logo aqui</strong>
+          <span>ou clique para selecionar · PNG, JPG, WebP, SVG</span>
+          <input type="file" id="fileInput" accept="image/*" class="visually-hidden">
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-box" id="previewBox">
+            <canvas id="previewCanvas" width="1024" height="1024"></canvas>
+            <div class="safezone"></div>
+          </div>
+          <div class="edit-toolbar">
+            <button type="button" class="icon-btn" id="undoBtn" title="Desfazer (Ctrl+Z)" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 010 10h-1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="redoBtn" title="Refazer (Ctrl+Shift+Z)" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 7l5 5-5 5M20 12H9A5 5 0 109 22h1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="spacer"></span>
+            <button type="button" class="icon-btn" id="flipHBtn" title="Espelhar horizontal">⇋</button>
+            <button type="button" class="icon-btn" id="flipVBtn" title="Espelhar vertical">⇵</button>
+            <button type="button" class="icon-btn" id="rotateLBtn" title="Girar -90°">⟲</button>
+            <button type="button" class="icon-btn" id="rotateRBtn" title="Girar +90°">⟳</button>
+            <span class="spacer"></span>
+            <button type="button" class="icon-btn" id="resetBtn" title="Restaurar enquadramento">↺</button>
+          </div>
+          <div class="preview-meta">
+            <span id="metaName">—</span>
+            <span id="metaDims">—</span>
+          </div>
+
+          <div class="rack-head">
+            <span>Como vai ficar — tamanho real</span>
+            <span>clique para ampliar</span>
+          </div>
+          <div class="size-rack" id="sizeRack"></div>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <label for="zoom">Zoom</label>
+            <div class="range-row">
+              <input type="range" id="zoom" min="40" max="300" value="100">
+              <output id="zoomValue">100%</output>
+            </div>
+            <p class="hint">Arraste a logo dentro do quadro para reposicionar. A linha pontilhada mostra a área segura do ícone adaptável do Android.</p>
+          </div>
+
+          <div class="field">
+            <label for="rotation">Inclinação fina</label>
+            <div class="range-row">
+              <input type="range" id="rotation" min="-45" max="45" value="0" step="0.5">
+              <output id="rotationValue">0°</output>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="bgColor">Fundo dos ícones opacos</label>
+            <div class="color-row">
+              <input type="color" id="bgColor" value="#ffffff">
+              <span class="color-value" id="bgColorValue">#FFFFFF</span>
+              <button type="button" class="ghost" id="detectBtn">detectar</button>
+            </div>
+            <p class="hint">A App Store não aceita ícones com transparência — esta cor preenche o fundo quadrado em iOS e nos ícones legados do Android.</p>
+          </div>
+
+          <div class="field">
+            <div class="color-row" style="justify-content: space-between;">
+              <button type="button" class="ghost" id="saveDraftBtn">salvar rascunho</button>
+              <span class="hint" id="draftStatus" style="margin:0;"></span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <input type="checkbox" id="lanczosToggle" checked>
+            <div>
+              <div class="t-label">Reamostragem de alta qualidade (Lanczos)</div>
+              <div class="t-hint">Recalcula cada pixel com um filtro Lanczos ao aumentar ou reduzir a resolução — mais nítido que o redimensionamento padrão, especialmente para logos pequenas.</div>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <input type="checkbox" id="adaptiveToggle" checked>
+            <div>
+              <div class="t-label">Ícone adaptável do Android (Android 8+)</div>
+              <div class="t-hint">Gera as camadas de primeiro plano e a cor de fundo separadas, no formato que o Android Studio usa desde a API 26.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheets">
+      <div class="panel">
+        <div class="panel-inner">
+          <div class="sheet-head">
+            <h2>iOS</h2>
+            <span class="count" id="iosCount">13 resoluções</span>
+          </div>
+          <div class="rows" id="iosRows"></div>
+          <p class="sheet-note">Pasta <code>ios/AppIcon.appiconset</code> com <code>Contents.json</code> — arraste para dentro de <code>Assets.xcassets</code> no Xcode.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-inner">
+          <div class="sheet-head">
+            <h2>Android</h2>
+            <span class="count" id="androidCount">6 resoluções</span>
+          </div>
+          <div class="rows" id="androidRows"></div>
+          <p class="sheet-note">Pasta <code>android/</code> com <code>mipmap-*</code>, ícone adaptável e <code>playstore-icon.png</code> — copie para <code>app/src/main/res/</code>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="magnifier-overlay" id="magnifierOverlay" hidden>
+  <div class="magnifier-box" role="dialog" aria-modal="true" aria-label="Ícone ampliado">
+    <div class="magnifier-head">
+      <span id="magnifierTitle">—</span>
+      <div class="mtools">
+        <button type="button" class="ghost" id="magnifierToggle">ver pixelado</button>
+        <button type="button" class="icon-btn" id="magnifierClose" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="magnifier-stage"><canvas id="magnifierCanvas"></canvas></div>
+  </div>
+</div>
+
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <span class="status-text" id="statusText">Envie uma logo para começar</span>
+    <button class="stamp" id="generateBtn" disabled>Gerar pacote .zip</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Manifests ----------
+  const IOS_ICONS = [
+    {idiom:"iphone", size:20, scale:2, file:"Icon-20@2x.png"},
+    {idiom:"iphone", size:20, scale:3, file:"Icon-20@3x.png"},
+    {idiom:"iphone", size:29, scale:2, file:"Icon-29@2x.png"},
+    {idiom:"iphone", size:29, scale:3, file:"Icon-29@3x.png"},
+    {idiom:"iphone", size:40, scale:2, file:"Icon-40@2x.png"},
+    {idiom:"iphone", size:40, scale:3, file:"Icon-40@3x.png"},
+    {idiom:"iphone", size:60, scale:2, file:"Icon-60@2x.png"},
+    {idiom:"iphone", size:60, scale:3, file:"Icon-60@3x.png"},
+    {idiom:"ipad", size:20, scale:1, file:"Icon-20@1x~ipad.png"},
+    {idiom:"ipad", size:20, scale:2, file:"Icon-20@2x~ipad.png"},
+    {idiom:"ipad", size:29, scale:1, file:"Icon-29@1x~ipad.png"},
+    {idiom:"ipad", size:29, scale:2, file:"Icon-29@2x~ipad.png"},
+    {idiom:"ipad", size:40, scale:1, file:"Icon-40@1x~ipad.png"},
+    {idiom:"ipad", size:40, scale:2, file:"Icon-40@2x~ipad.png"},
+    {idiom:"ipad", size:76, scale:1, file:"Icon-76@1x.png"},
+    {idiom:"ipad", size:76, scale:2, file:"Icon-76@2x.png"},
+    {idiom:"ipad", size:83.5, scale:2, file:"Icon-83.5@2x.png"},
+    {idiom:"ios-marketing", size:1024, scale:1, file:"Icon-1024.png"},
+  ];
+
+  const ANDROID_LEGACY = {mdpi:48, hdpi:72, xhdpi:96, xxhdpi:144, xxxhdpi:192};
+  const ANDROID_ADAPTIVE = {mdpi:108, hdpi:162, xhdpi:216, xxhdpi:324, xxxhdpi:432};
+  const PLAYSTORE_SIZE = 512;
+  const MASTER = 1024;
+  const MAX_SRC = 2048;
+  const ADAPTIVE_SAFE_RATIO = 0.62 / 0.82;
+
+  const IDIOM_LABEL = {iphone:"iPhone", ipad:"iPad", "ios-marketing":"App Store"};
+
+  // ---------- State ----------
+  const state = { img:null, fileBaseName:"app", busy:false };
+
+  // ---------- DOM ----------
+  const $ = (id) => document.getElementById(id);
+  const dropzone = $("dropzone");
+  const fileInput = $("fileInput");
+  const previewStage = $("previewStage");
+  const previewBox = $("previewBox");
+  const previewCanvas = $("previewCanvas");
+  const metaName = $("metaName");
+  const metaDims = $("metaDims");
+  const srcState = $("srcState");
+  const bgColor = $("bgColor");
+  const bgColorValue = $("bgColorValue");
+  const detectBtn = $("detectBtn");
+  const zoom = $("zoom");
+  const zoomValue = $("zoomValue");
+  const rotation = $("rotation");
+  const rotationValue = $("rotationValue");
+  const undoBtn = $("undoBtn");
+  const redoBtn = $("redoBtn");
+  const flipHBtn = $("flipHBtn");
+  const flipVBtn = $("flipVBtn");
+  const rotateLBtn = $("rotateLBtn");
+  const rotateRBtn = $("rotateRBtn");
+  const resetBtn = $("resetBtn");
+  const saveDraftBtn = $("saveDraftBtn");
+  const draftStatus = $("draftStatus");
+  const draftBanner = $("draftBanner");
+  const draftBannerText = $("draftBannerText");
+  const restoreDraftBtn = $("restoreDraftBtn");
+  const discardDraftBtn = $("discardDraftBtn");
+  const lanczosToggle = $("lanczosToggle");
+  const adaptiveToggle = $("adaptiveToggle");
+  const generateBtn = $("generateBtn");
+  const statusText = $("statusText");
+  const iosRows = $("iosRows");
+  const androidRows = $("androidRows");
+  const androidCount = $("androidCount");
+  const sizeRack = $("sizeRack");
+  const magnifierOverlay = $("magnifierOverlay");
+  const magnifierTitle = $("magnifierTitle");
+  const magnifierCanvas = $("magnifierCanvas");
+  const magnifierClose = $("magnifierClose");
+  const magnifierToggle = $("magnifierToggle");
+
+  const PREVIEW_SIZES = [
+    { key: "ios1024", label: "App Store", size: 1024, bg: true },
+    { key: "ios180", label: "iPhone @3x", size: 180, bg: true },
+    { key: "ios120", label: "Spotlight", size: 120, bg: true },
+    { key: "ios29", label: "Ajustes (iOS)", size: 29, bg: true },
+    { key: "android192", label: "Android xxxhdpi", size: 192, bg: true },
+    { key: "android48", label: "Android mdpi", size: 48, bg: true },
+    { key: "adaptive", label: "Adaptável · área segura", size: 192, bg: false, ratio: ADAPTIVE_SAFE_RATIO },
+    { key: "play512", label: "Play Store", size: 512, bg: true },
+  ];
+
+  const DEFAULT_FILL = 0.82;
+  const DRAFT_KEY = "icon-foundry-draft-v1";
+
+  function defaultEditState() {
+    return { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0, flipH: false, flipV: false, bgColor: "#ffffff" };
+  }
+
+  let editState = defaultEditState();
+  const history = { stack: [cloneState(editState)], index: 0 };
+
+  function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+
+  function applyStateToControls(s) {
+    zoom.value = Math.round(s.zoom * 100);
+    zoomValue.textContent = zoom.value + "%";
+    rotation.value = s.rotation;
+    rotationValue.textContent = (s.rotation > 0 ? "+" : "") + s.rotation + "°";
+    bgColor.value = s.bgColor;
+    bgColorValue.textContent = s.bgColor.toUpperCase();
+  }
+
+  function updateHistoryButtons() {
+    undoBtn.disabled = history.index <= 0;
+    redoBtn.disabled = history.index >= history.stack.length - 1;
+  }
+
+  function commitHistory() {
+    history.stack = history.stack.slice(0, history.index + 1);
+    history.stack.push(cloneState(editState));
+    history.index = history.stack.length - 1;
+    updateHistoryButtons();
+  }
+
+  function undo() {
+    if (history.index <= 0) return;
+    history.index--;
+    editState = cloneState(history.stack[history.index]);
+    applyStateToControls(editState);
+    updateHistoryButtons();
+    if (state.img) drawPreview();
+  }
+
+  function redo() {
+    if (history.index >= history.stack.length - 1) return;
+    history.index++;
+    editState = cloneState(history.stack[history.index]);
+    applyStateToControls(editState);
+    updateHistoryButtons();
+    if (state.img) drawPreview();
+  }
+
+  undoBtn.addEventListener("click", undo);
+  redoBtn.addEventListener("click", redo);
+  document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+    e.preventDefault();
+    if (e.shiftKey) redo(); else undo();
+  });
+
+  // ---------- Spec-sheet rows ----------
+  function buildIosRows() {
+    const bySize = new Map();
+    for (const e of IOS_ICONS) {
+      const px = Math.round(e.size * e.scale);
+      const label = `${IDIOM_LABEL[e.idiom]} @${e.scale}x`;
+      if (!bySize.has(px)) bySize.set(px, []);
+      bySize.get(px).push(label);
+    }
+    const sizes = [...bySize.keys()].sort((a,b) => a - b);
+    for (const px of sizes) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.dataset.group = `ios-${px}`;
+      row.innerHTML = `
+        <span class="swatch"><img hidden alt=""></span>
+        <span>${[...new Set(bySize.get(px))].join(" · ")}</span>
+        <span class="px">${px}×${px}</span>
+        <span class="status"></span>`;
+      iosRows.appendChild(row);
+    }
+  }
+
+  function buildAndroidRows() {
+    for (const [density, size] of Object.entries(ANDROID_LEGACY)) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.dataset.group = `android-legacy-${density}`;
+      row.innerHTML = `
+        <span class="swatch"><img hidden alt=""></span>
+        <span>mipmap-${density} · lançador</span>
+        <span class="px">${size}×${size}</span>
+        <span class="status"></span>`;
+      androidRows.appendChild(row);
+    }
+    const play = document.createElement("div");
+    play.className = "row";
+    play.dataset.group = "android-playstore";
+    play.innerHTML = `
+      <span class="swatch"><img hidden alt=""></span>
+      <span>Ícone da Google Play Store</span>
+      <span class="px">${PLAYSTORE_SIZE}×${PLAYSTORE_SIZE}</span>
+      <span class="status"></span>`;
+    androidRows.appendChild(play);
+  }
+
+  function buildAdaptiveRows() {
+    document.querySelectorAll('[data-adaptive-row]').forEach(n => n.remove());
+    if (!adaptiveToggle.checked) { androidCount.textContent = "6 resoluções"; return; }
+    for (const [density, size] of Object.entries(ANDROID_ADAPTIVE)) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.dataset.adaptiveRow = "1";
+      row.dataset.group = `android-adaptive-${density}`;
+      row.innerHTML = `
+        <span class="swatch"><img hidden alt=""></span>
+        <span>mipmap-${density} · adaptável (fg)</span>
+        <span class="px">${size}×${size}</span>
+        <span class="status"></span>`;
+      androidRows.appendChild(row);
+    }
+    androidCount.textContent = "11 resoluções";
+  }
+
+  function resetRowStatus() {
+    document.querySelectorAll(".row").forEach(r => {
+      r.classList.remove("ready");
+      const img = r.querySelector("img");
+      img.hidden = true;
+      img.removeAttribute("src");
+    });
+  }
+
+  function paintRow(group, canvas) {
+    const row = document.querySelector(`[data-group="${group}"]`);
+    if (!row) return;
+    const img = row.querySelector("img");
+    img.src = canvas.toDataURL("image/png");
+    img.hidden = false;
+    row.classList.add("ready");
+  }
+
+  buildIosRows();
+  buildAndroidRows();
+  buildAdaptiveRows();
+
+  // ---------- Status / busy ----------
+  function showStatus(msg, kind) {
+    statusText.textContent = msg;
+    statusText.className = "status-text" + (kind ? " " + kind : "");
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    generateBtn.disabled = busy || !state.img;
+    generateBtn.textContent = busy ? "Processando…" : "Gerar pacote .zip";
+  }
+
+  function tick() { return new Promise(r => setTimeout(r, 30)); }
+
+  // ---------- File loading ----------
+  function loadFile(file, opts) {
+    if (!file || !file.type.startsWith("image/")) {
+      showStatus("Selecione um arquivo de imagem (PNG, JPG, WebP, SVG).", "error");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      state.img = img;
+      state.fileBaseName = (opts && opts.baseName) || file.name.replace(/\.[a-z0-9]+$/i, "") || "app";
+      editState = (opts && opts.editState) ? cloneState(opts.editState) : defaultEditState();
+      if (!(opts && opts.editState)) detectBg(img);
+      applyStateToControls(editState);
+      history.stack = [cloneState(editState)];
+      history.index = 0;
+      updateHistoryButtons();
+      drawPreview();
+      metaName.textContent = file.name.length > 28 ? file.name.slice(0, 25) + "…" : file.name;
+      metaDims.textContent = `${img.naturalWidth || "?"} × ${img.naturalHeight || "?"} px`;
+      previewStage.classList.add("show");
+      srcState.textContent = "carregada";
+      generateBtn.disabled = false;
+      draftBanner.classList.remove("show");
+      showStatus("Pronto para gerar o pacote de ícones.");
+    };
+    img.onerror = () => showStatus("Não foi possível ler essa imagem.", "error");
+    img.src = url;
+  }
+
+  function drawPreview() {
+    const img = state.img;
+    if (!img) return;
+    const size = previewCanvas.width;
+    const ctx = previewCanvas.getContext("2d");
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = editState.bgColor;
+    ctx.fillRect(0, 0, size, size);
+
+    const containScale = Math.min(size / img.naturalWidth, size / img.naturalHeight) || 1;
+    const scale = containScale * DEFAULT_FILL * editState.zoom;
+    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+
+    ctx.save();
+    ctx.translate(size / 2 + editState.offsetX, size / 2 + editState.offsetY);
+    ctx.rotate((editState.rotation * Math.PI) / 180);
+    ctx.scale(editState.flipH ? -1 : 1, editState.flipV ? -1 : 1);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+
+    renderSizePreviews();
+  }
+
+  // ---------- Real-size preview rack + magnifier ----------
+  function renderComposedOnto(canvas, size, opts) {
+    const img = state.img;
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, size, size);
+    if (opts.bg) { ctx.fillStyle = editState.bgColor; ctx.fillRect(0, 0, size, size); }
+    const ratio = opts.ratio || 1;
+    const containScale = Math.min(size / img.naturalWidth, size / img.naturalHeight) || 1;
+    const scale = containScale * DEFAULT_FILL * editState.zoom * ratio;
+    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+    ctx.save();
+    ctx.translate(size / 2 + editState.offsetX * ratio * (size / MASTER), size / 2 + editState.offsetY * ratio * (size / MASTER));
+    ctx.rotate((editState.rotation * Math.PI) / 180);
+    ctx.scale(editState.flipH ? -1 : 1, editState.flipV ? -1 : 1);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+
+  const rackCanvases = new Map();
+
+  function buildSizeRack() {
+    for (const entry of PREVIEW_SIZES) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "size-chip";
+      const swatch = document.createElement("span");
+      swatch.className = "chip-swatch";
+      const canvas = document.createElement("canvas");
+      swatch.appendChild(canvas);
+      const label = document.createElement("span");
+      label.className = "chip-label";
+      label.innerHTML = `<b>${entry.label}</b>${entry.size}×${entry.size}px`;
+      chip.appendChild(swatch);
+      chip.appendChild(label);
+      chip.addEventListener("click", () => openMagnifier(entry));
+      sizeRack.appendChild(chip);
+      rackCanvases.set(entry.key, canvas);
+    }
+  }
+
+  function renderSizePreviews() {
+    if (!state.img) return;
+    for (const entry of PREVIEW_SIZES) {
+      const canvas = rackCanvases.get(entry.key);
+      if (canvas) renderComposedOnto(canvas, entry.size, entry);
+    }
+    if (!magnifierOverlay.hidden && magnifierEntry) {
+      renderComposedOnto(magnifierCanvas, magnifierEntry.size, magnifierEntry);
+    }
+  }
+
+  let magnifierEntry = null;
+
+  function openMagnifier(entry) {
+    if (!state.img) return;
+    magnifierEntry = entry;
+    renderComposedOnto(magnifierCanvas, entry.size, entry);
+    magnifierTitle.textContent = `${entry.label} — ${entry.size}×${entry.size}px`;
+    magnifierOverlay.hidden = false;
+  }
+
+  function closeMagnifier() {
+    magnifierOverlay.hidden = true;
+    magnifierEntry = null;
+  }
+
+  magnifierClose.addEventListener("click", closeMagnifier);
+  magnifierOverlay.addEventListener("click", (e) => { if (e.target === magnifierOverlay) closeMagnifier(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !magnifierOverlay.hidden) closeMagnifier(); });
+  magnifierToggle.addEventListener("click", () => {
+    const pixelated = magnifierCanvas.classList.toggle("pixelated");
+    magnifierToggle.textContent = pixelated ? "ver suavizado" : "ver pixelado";
+  });
+
+  buildSizeRack();
+
+  function detectBg(img) {
+    const c = document.createElement("canvas");
+    c.width = 4; c.height = 4;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, 4, 4);
+    try {
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      if (d[3] > 240) {
+        editState.bgColor = "#" + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, "0")).join("");
+      }
+    } catch (e) { /* cross-origin or decode issue: keep default */ }
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener("change", () => loadFile(fileInput.files[0]));
+  ["dragenter", "dragover"].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); }));
+  dropzone.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+
+  bgColor.addEventListener("input", () => {
+    bgColorValue.textContent = bgColor.value.toUpperCase();
+    editState.bgColor = bgColor.value;
+    if (state.img) drawPreview();
+  });
+  bgColor.addEventListener("change", () => commitHistory());
+  detectBtn.addEventListener("click", () => {
+    if (!state.img) return;
+    detectBg(state.img);
+    applyStateToControls(editState);
+    drawPreview();
+    commitHistory();
+  });
+
+  zoom.addEventListener("input", () => {
+    editState.zoom = Number(zoom.value) / 100;
+    zoomValue.textContent = zoom.value + "%";
+    if (state.img) drawPreview();
+  });
+  zoom.addEventListener("change", () => commitHistory());
+
+  rotation.addEventListener("input", () => {
+    editState.rotation = Number(rotation.value);
+    rotationValue.textContent = (editState.rotation > 0 ? "+" : "") + editState.rotation + "°";
+    if (state.img) drawPreview();
+  });
+  rotation.addEventListener("change", () => commitHistory());
+
+  flipHBtn.addEventListener("click", () => { if (!state.img) return; editState.flipH = !editState.flipH; drawPreview(); commitHistory(); });
+  flipVBtn.addEventListener("click", () => { if (!state.img) return; editState.flipV = !editState.flipV; drawPreview(); commitHistory(); });
+  rotateLBtn.addEventListener("click", () => { if (!state.img) return; editState.rotation = ((editState.rotation - 90 + 180) % 360) - 180; snapRotationToSlider(); drawPreview(); commitHistory(); });
+  rotateRBtn.addEventListener("click", () => { if (!state.img) return; editState.rotation = ((editState.rotation + 90 + 180) % 360) - 180; snapRotationToSlider(); drawPreview(); commitHistory(); });
+
+  function snapRotationToSlider() {
+    const within = ((editState.rotation % 90) + 90) % 90;
+    rotation.value = within > 45 ? within - 90 : within;
+    rotationValue.textContent = (editState.rotation > 0 ? "+" : "") + editState.rotation + "°";
+  }
+
+  resetBtn.addEventListener("click", () => {
+    if (!state.img) return;
+    const kept = editState.bgColor;
+    editState = defaultEditState();
+    editState.bgColor = kept;
+    applyStateToControls(editState);
+    drawPreview();
+    commitHistory();
+  });
+
+  let dragging = false, dragStartX = 0, dragStartY = 0, dragOffX = 0, dragOffY = 0, dragMoved = false;
+  previewBox.addEventListener("pointerdown", (e) => {
+    if (!state.img) return;
+    dragging = true; dragMoved = false;
+    dragStartX = e.clientX; dragStartY = e.clientY;
+    dragOffX = editState.offsetX; dragOffY = editState.offsetY;
+    previewBox.setPointerCapture(e.pointerId);
+    previewBox.classList.add("dragging");
+  });
+  previewBox.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const factor = previewCanvas.width / previewBox.clientWidth;
+    const dx = (e.clientX - dragStartX) * factor;
+    const dy = (e.clientY - dragStartY) * factor;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
+    editState.offsetX = dragOffX + dx;
+    editState.offsetY = dragOffY + dy;
+    drawPreview();
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    previewBox.classList.remove("dragging");
+    if (dragMoved) commitHistory();
+  }
+  previewBox.addEventListener("pointerup", endDrag);
+  previewBox.addEventListener("pointercancel", endDrag);
+
+  let wheelTimer = null;
+  previewBox.addEventListener("wheel", (e) => {
+    if (!state.img) return;
+    e.preventDefault();
+    const factor = Math.exp(-e.deltaY * 0.0012);
+    editState.zoom = Math.min(3, Math.max(0.4, editState.zoom * factor));
+    zoom.value = Math.round(editState.zoom * 100);
+    zoomValue.textContent = zoom.value + "%";
+    drawPreview();
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => commitHistory(), 400);
+  }, { passive: false });
+
+  adaptiveToggle.addEventListener("change", () => {
+    buildAdaptiveRows();
+    previewBox.classList.toggle("show-safezone", adaptiveToggle.checked);
+  });
+  previewBox.classList.toggle("show-safezone", adaptiveToggle.checked);
+
+  // ---------- Lanczos resampling ----------
+  function lanczosKernel(x, a) {
+    if (x === 0) return 1;
+    if (x <= -a || x >= a) return 0;
+    const px = Math.PI * x;
+    return (a * Math.sin(px) * Math.sin(px / a)) / (px * px);
+  }
+
+  function lanczosResize(srcData, srcW, srcH, dstW, dstH) {
+    const a = 3;
+    const scaleX = srcW / dstW;
+    const filterScaleX = Math.max(1, scaleX);
+    const supportX = a * filterScaleX;
+    const temp = new Float32Array(dstW * srcH * 4);
+
+    for (let dx = 0; dx < dstW; dx++) {
+      const srcXf = (dx + 0.5) * scaleX - 0.5;
+      const left = Math.floor(srcXf - supportX);
+      const right = Math.ceil(srcXf + supportX);
+      const weights = [];
+      let wsum = 0;
+      for (let sx = left; sx <= right; sx++) {
+        const xc = Math.min(srcW - 1, Math.max(0, sx));
+        const w = lanczosKernel((srcXf - sx) / filterScaleX, a);
+        weights.push([xc, w]);
+        wsum += w;
+      }
+      if (wsum === 0) wsum = 1;
+      for (let sy = 0; sy < srcH; sy++) {
+        let r = 0, g = 0, b = 0, al = 0;
+        for (const [sx, w] of weights) {
+          const wn = w / wsum;
+          const idx = (sy * srcW + sx) * 4;
+          r += srcData[idx] * wn; g += srcData[idx + 1] * wn;
+          b += srcData[idx + 2] * wn; al += srcData[idx + 3] * wn;
+        }
+        const tIdx = (sy * dstW + dx) * 4;
+        temp[tIdx] = r; temp[tIdx + 1] = g; temp[tIdx + 2] = b; temp[tIdx + 3] = al;
+      }
+    }
+
+    const scaleY = srcH / dstH;
+    const filterScaleY = Math.max(1, scaleY);
+    const supportY = a * filterScaleY;
+    const out = new Uint8ClampedArray(dstW * dstH * 4);
+
+    for (let dy = 0; dy < dstH; dy++) {
+      const srcYf = (dy + 0.5) * scaleY - 0.5;
+      const top = Math.floor(srcYf - supportY);
+      const bottom = Math.ceil(srcYf + supportY);
+      const weights = [];
+      let wsum = 0;
+      for (let sy = top; sy <= bottom; sy++) {
+        const yc = Math.min(srcH - 1, Math.max(0, sy));
+        const w = lanczosKernel((srcYf - sy) / filterScaleY, a);
+        weights.push([yc, w]);
+        wsum += w;
+      }
+      if (wsum === 0) wsum = 1;
+      for (let dx = 0; dx < dstW; dx++) {
+        let r = 0, g = 0, b = 0, al = 0;
+        for (const [sy, w] of weights) {
+          const wn = w / wsum;
+          const idx = (sy * dstW + dx) * 4;
+          r += temp[idx] * wn; g += temp[idx + 1] * wn;
+          b += temp[idx + 2] * wn; al += temp[idx + 3] * wn;
+        }
+        const oIdx = (dy * dstW + dx) * 4;
+        out[oIdx] = r; out[oIdx + 1] = g; out[oIdx + 2] = b; out[oIdx + 3] = al;
+      }
+    }
+    return out;
+  }
+
+  // ---------- Canvas helpers ----------
+  function stepResize(srcCanvas, destSize) {
+    let cur = srcCanvas, curW = srcCanvas.width;
+    while (curW > destSize * 2) {
+      const nw = Math.floor(curW / 2);
+      const c = document.createElement("canvas");
+      c.width = nw; c.height = nw;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(cur, 0, 0, nw, nw);
+      cur = c; curW = nw;
+    }
+    if (curW === destSize) return cur;
+    const out = document.createElement("canvas");
+    out.width = destSize; out.height = destSize;
+    const octx = out.getContext("2d");
+    octx.imageSmoothingEnabled = true; octx.imageSmoothingQuality = "high";
+    octx.drawImage(cur, 0, 0, destSize, destSize);
+    return out;
+  }
+
+  function makeRound(srcCanvas) {
+    const size = srcCanvas.width;
+    const c = document.createElement("canvas");
+    c.width = size; c.height = size;
+    const ctx = c.getContext("2d");
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(srcCanvas, 0, 0);
+    ctx.restore();
+    return c;
+  }
+
+  function canvasToBytes(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) { reject(new Error("falha ao converter canvas")); return; }
+        blob.arrayBuffer().then((buf) => resolve(new Uint8Array(buf)));
+      }, "image/png");
+    });
+  }
+
+  async function buildMasters(img, opts) {
+    const es = opts.editState;
+    const origW = img.naturalWidth, origH = img.naturalHeight;
+    let sw = origW, sh = origH;
+    if (Math.max(sw, sh) > MAX_SRC) {
+      const scale = MAX_SRC / Math.max(sw, sh);
+      sw = Math.round(sw * scale); sh = Math.round(sh * scale);
+    }
+    const srcCanvas = document.createElement("canvas");
+    srcCanvas.width = sw; srcCanvas.height = sh;
+    const sctx = srcCanvas.getContext("2d");
+    sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(img, 0, 0, sw, sh);
+    const srcData = sctx.getImageData(0, 0, sw, sh).data;
+
+    function resampleTo(w, h) {
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      if (opts.useLanczos) {
+        const data = lanczosResize(srcData, sw, sh, w, h);
+        ctx.putImageData(new ImageData(data, w, h), 0, 0);
+      } else {
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(srcCanvas, 0, 0, w, h);
+      }
+      return c;
+    }
+
+    function compose(ratio, fillStyle) {
+      const containScale = Math.min(MASTER / origW, MASTER / origH);
+      const scale = containScale * DEFAULT_FILL * es.zoom * ratio;
+      const w = Math.max(1, Math.round(origW * scale));
+      const h = Math.max(1, Math.round(origH * scale));
+      const resized = resampleTo(w, h);
+      const canvas = document.createElement("canvas");
+      canvas.width = MASTER; canvas.height = MASTER;
+      const ctx = canvas.getContext("2d");
+      if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fillRect(0, 0, MASTER, MASTER); }
+      ctx.save();
+      ctx.translate(MASTER / 2 + es.offsetX * ratio, MASTER / 2 + es.offsetY * ratio);
+      ctx.rotate((es.rotation * Math.PI) / 180);
+      ctx.scale(es.flipH ? -1 : 1, es.flipV ? -1 : 1);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(resized, -w / 2, -h / 2, w, h);
+      ctx.restore();
+      return canvas;
+    }
+
+    const flat = compose(1, opts.bgColor);
+    const adaptive = compose(ADAPTIVE_SAFE_RATIO, null);
+
+    return { flat, adaptive };
+  }
+
+  // ---------- ZIP writer (store method) ----------
+  const CRC_TABLE = (() => {
+    const table = [];
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0 ^ (-1);
+    for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ (-1)) >>> 0;
+  }
+
+  function u16(v) { return new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF]); }
+  function u32(v) { return new Uint8Array([v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]); }
+  function strToBytes(str) { return new TextEncoder().encode(str); }
+  function concatBytes(arrs) {
+    let len = 0; for (const a of arrs) len += a.length;
+    const out = new Uint8Array(len); let o = 0;
+    for (const a of arrs) { out.set(a, o); o += a.length; }
+    return out;
+  }
+  function dosDateTime(d) {
+    const time = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((Math.floor(d.getSeconds() / 2)) & 0x1F);
+    const date = (((d.getFullYear() - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0xF) << 5) | (d.getDate() & 0x1F);
+    return { time, date };
+  }
+
+  class ZipBuilder {
+    constructor() { this.parts = []; this.central = []; this.offset = 0; }
+    addFile(path, bytes) {
+      const nameBytes = strToBytes(path);
+      const crc = crc32(bytes);
+      const { time, date } = dosDateTime(new Date());
+      const localHeader = concatBytes([
+        u32(0x04034b50), u16(20), u16(0), u16(0), u16(time), u16(date),
+        u32(crc), u32(bytes.length), u32(bytes.length),
+        u16(nameBytes.length), u16(0), nameBytes,
+      ]);
+      this.parts.push(localHeader, bytes);
+      const centralHeader = concatBytes([
+        u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(time), u16(date),
+        u32(crc), u32(bytes.length), u32(bytes.length),
+        u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0x81A40000),
+        u32(this.offset), nameBytes,
+      ]);
+      this.central.push(centralHeader);
+      this.offset += localHeader.length + bytes.length;
+    }
+    finalize() {
+      const centralBytes = concatBytes(this.central);
+      const end = concatBytes([
+        u32(0x06054b50), u16(0), u16(0), u16(this.central.length), u16(this.central.length),
+        u32(centralBytes.length), u32(this.offset), u16(0),
+      ]);
+      const all = concatBytes([...this.parts, centralBytes, end]);
+      return new Blob([all], { type: "application/zip" });
+    }
+  }
+
+  // ---------- Android/iOS support files ----------
+  function buildContentsJson() {
+    const images = IOS_ICONS.map((e) => ({
+      size: `${e.size}x${e.size}`, idiom: e.idiom, filename: e.file, scale: `${e.scale}x`,
+    }));
+    return JSON.stringify({ images, info: { version: 1, author: "xcode" } }, null, 2);
+  }
+
+  const ADAPTIVE_XML =
+`<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+`;
+
+  function buildBackgroundXml(hex) {
+    return `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">${hex.toUpperCase()}</color>
+</resources>
+`;
+  }
+
+  function buildReadme() {
+    return `FUNDIÇÃO DE ÍCONES — pacote gerado
+===================================
+
+ios/AppIcon.appiconset/
+  Arraste esta pasta inteira para dentro de Assets.xcassets no Xcode
+  (substitui o conjunto "AppIcon"). O Contents.json já referencia
+  todos os arquivos nos tamanhos corretos.
+
+android/mipmap-<densidade>/ic_launcher.png
+android/mipmap-<densidade>/ic_launcher_round.png
+  Ícones legados (pré-Android 8). Copie as pastas mipmap-* para
+  app/src/main/res/ no Android Studio.
+
+android/mipmap-anydpi-v26/ic_launcher.xml
+android/mipmap-anydpi-v26/ic_launcher_round.xml
+android/mipmap-<densidade>/ic_launcher_foreground.png
+android/values/ic_launcher_background.xml
+  Ícone adaptável (Android 8+). Copie junto com os arquivos acima;
+  o Android Studio detecta o formato automaticamente.
+
+android/playstore-icon.png
+  Envie manualmente em Play Console > Presença na loja > Ícone do app.
+
+Gerado em ${new Date().toLocaleString("pt-BR")}.
+`;
+  }
+
+  function formatBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function slug(s) {
+    return s.normalize("NFD").replace(/\p{M}/gu, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "app";
+  }
+
+  // ---------- Generate ----------
+  async function generateZip() {
+    if (!state.img || state.busy) return;
+    setBusy(true);
+    resetRowStatus();
+    await tick();
+    try {
+      const opts = {
+        editState: cloneState(editState),
+        bgColor: editState.bgColor,
+        useLanczos: lanczosToggle.checked,
+      };
+      const { flat, adaptive } = await buildMasters(state.img, opts);
+      const zip = new ZipBuilder();
+
+      const iosCache = new Map();
+      for (const entry of IOS_ICONS) {
+        const px = Math.round(entry.size * entry.scale);
+        let canvas = iosCache.get(px);
+        if (!canvas) {
+          canvas = px >= MASTER ? flat : stepResize(flat, px);
+          iosCache.set(px, canvas);
+          paintRow(`ios-${px}`, canvas);
+        }
+        const bytes = await canvasToBytes(canvas);
+        zip.addFile(`ios/AppIcon.appiconset/${entry.file}`, bytes);
+      }
+      zip.addFile("ios/AppIcon.appiconset/Contents.json", strToBytes(buildContentsJson()));
+
+      for (const [density, size] of Object.entries(ANDROID_LEGACY)) {
+        const canvas = stepResize(flat, size);
+        zip.addFile(`android/mipmap-${density}/ic_launcher.png`, await canvasToBytes(canvas));
+        const roundCanvas = makeRound(canvas);
+        zip.addFile(`android/mipmap-${density}/ic_launcher_round.png`, await canvasToBytes(roundCanvas));
+        paintRow(`android-legacy-${density}`, canvas);
+      }
+
+      const playCanvas = stepResize(flat, PLAYSTORE_SIZE);
+      zip.addFile("android/playstore-icon.png", await canvasToBytes(playCanvas));
+      paintRow("android-playstore", playCanvas);
+
+      if (adaptiveToggle.checked) {
+        for (const [density, size] of Object.entries(ANDROID_ADAPTIVE)) {
+          const fgCanvas = stepResize(adaptive, size);
+          zip.addFile(`android/mipmap-${density}/ic_launcher_foreground.png`, await canvasToBytes(fgCanvas));
+          paintRow(`android-adaptive-${density}`, fgCanvas);
+        }
+        zip.addFile("android/mipmap-anydpi-v26/ic_launcher.xml", strToBytes(ADAPTIVE_XML));
+        zip.addFile("android/mipmap-anydpi-v26/ic_launcher_round.xml", strToBytes(ADAPTIVE_XML));
+        zip.addFile("android/values/ic_launcher_background.xml", strToBytes(buildBackgroundXml(opts.bgColor)));
+      }
+
+      zip.addFile("README.txt", strToBytes(buildReadme()));
+
+      const blob = zip.finalize();
+      const filename = `icones-${slug(state.fileBaseName)}.zip`;
+      const downloads = (typeof claude !== "undefined" && claude && claude.use) ? await claude.use("downloads") : null;
+      if (downloads) {
+        try {
+          await downloads.save({ filename, data: blob });
+          showStatus(`Gerado: ${filename} (${formatBytes(blob.size)})`, "success");
+        } catch (err) {
+          if (err && err.code === "declined") showStatus("Download cancelado.");
+          else showStatus("Não foi possível salvar: " + (err && err.message ? err.message : "erro desconhecido"), "error");
+        }
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showStatus(`Gerado: ${filename} (${formatBytes(blob.size)})`, "success");
+      }
+    } catch (e) {
+      console.error(e);
+      showStatus("Erro ao gerar os ícones: " + e.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // ---------- Drafts (localStorage, per-browser only) ----------
+  function checkDraftOnStartup() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      const when = draft.savedAt ? new Date(draft.savedAt).toLocaleString("pt-BR") : "";
+      draftBannerText.textContent = `Rascunho salvo${when ? " em " + when : ""} — "${draft.fileBaseName || "logo"}"`;
+      draftBanner.classList.add("show");
+    } catch (e) { /* ignore malformed draft */ }
+  }
+
+  function restoreDraft() {
+    let draft;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      draft = JSON.parse(raw);
+    } catch (e) {
+      showStatus("Rascunho corrompido — descartado.", "error");
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e2) {}
+      draftBanner.classList.remove("show");
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      state.img = img;
+      state.fileBaseName = draft.fileBaseName || "app";
+      editState = cloneState(draft.editState || defaultEditState());
+      applyStateToControls(editState);
+      history.stack = [cloneState(editState)];
+      history.index = 0;
+      updateHistoryButtons();
+      lanczosToggle.checked = draft.lanczos !== false;
+      adaptiveToggle.checked = draft.adaptive !== false;
+      buildAdaptiveRows();
+      previewBox.classList.toggle("show-safezone", adaptiveToggle.checked);
+      drawPreview();
+      metaName.textContent = draft.fileBaseName || "rascunho";
+      metaDims.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+      previewStage.classList.add("show");
+      srcState.textContent = "carregada";
+      generateBtn.disabled = false;
+      draftBanner.classList.remove("show");
+      showStatus("Rascunho restaurado.");
+    };
+    img.onerror = () => showStatus("Não foi possível restaurar o rascunho.", "error");
+    img.src = draft.imageDataURL;
+  }
+
+  function discardDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+    draftBanner.classList.remove("show");
+  }
+
+  function saveDraft() {
+    if (!state.img) { showStatus("Envie uma logo antes de salvar um rascunho.", "error"); return; }
+    try {
+      const cap = 1024;
+      const img = state.img;
+      const scale = Math.min(1, cap / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, w, h);
+      const draft = {
+        fileBaseName: state.fileBaseName,
+        imageDataURL: c.toDataURL("image/png"),
+        editState: cloneState(editState),
+        lanczos: lanczosToggle.checked,
+        adaptive: adaptiveToggle.checked,
+        savedAt: Date.now(),
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      draftStatus.textContent = "salvo agora";
+      setTimeout(() => { draftStatus.textContent = ""; }, 2500);
+    } catch (e) {
+      showStatus("Não foi possível salvar o rascunho (armazenamento cheio ou indisponível).", "error");
+    }
+  }
+
+  saveDraftBtn.addEventListener("click", saveDraft);
+  restoreDraftBtn.addEventListener("click", restoreDraft);
+  discardDraftBtn.addEventListener("click", discardDraft);
+  checkDraftOnStartup();
+
+  generateBtn.addEventListener("click", generateZip);
+})();
+</script>
