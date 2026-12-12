@@ -1,7 +1,15 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2714%27 font-size=%2714%27%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
 <title>Fundição de Ícones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
 
 <style>
   :root {
@@ -1007,7 +1015,7 @@
               <div class="phone-statusbar"><span>9:41</span><span>••• 5G 🔋</span></div>
               <div class="phone-homegrid" id="phoneHomeGrid"></div>
               <div class="phone-dock" id="phoneDock"></div>
-              <div class="phone-splash" id="phoneSplash" hidden><canvas id="splashCanvas"></canvas></div>
+              <div class="phone-splash" id="phoneSplash" style="display: none;"><canvas id="splashCanvas"></canvas></div>
             </div>
           </div>
         </div>
@@ -1589,7 +1597,7 @@
     const isSplash = mockupPlatform === "splash";
 
     phoneScreen.classList.toggle("theme-dark", mockupTheme === "dark");
-    phoneSplash.hidden = !isSplash;
+    phoneSplash.style.display = isSplash ? "flex" : "none";
     phoneHomeGrid.style.display = isSplash ? "none" : "";
     phoneDock.style.display = isSplash ? "none" : "";
 
@@ -2431,3 +2439,5 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
   generateBtn.addEventListener("click", generateZip);
 })();
 </script>
+</body>
+</html>
