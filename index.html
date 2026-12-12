@@ -285,6 +285,7 @@
   button.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   button.icon-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   button.icon-btn svg { width: 15px; height: 15px; }
+  button.icon-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
   .preview-meta {
     font-family: "IBM Plex Mono", monospace;
@@ -894,6 +895,9 @@
             <button type="button" class="icon-btn" id="cropBtn" title="Cortar imagem">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
+            <button type="button" class="icon-btn" id="removeBgBtn" title="Remover fundo">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+            </button>
             <span class="spacer"></span>
             <button type="button" class="icon-btn" id="resetBtn" title="Restaurar enquadramento">↺</button>
           </div>
@@ -935,6 +939,15 @@
               <button type="button" class="ghost" id="detectBtn">detectar</button>
             </div>
             <p class="hint">A App Store não aceita ícones com transparência — esta cor preenche o fundo quadrado em iOS e nos ícones legados do Android.</p>
+          </div>
+
+          <div class="field" id="removeBgField" hidden>
+            <label for="removeBgTolerance">Tolerância do remover fundo</label>
+            <div class="range-row">
+              <input type="range" id="removeBgTolerance" min="5" max="80" value="24">
+              <output id="removeBgToleranceValue">24</output>
+            </div>
+            <p class="hint">Detecta a cor dos cantos da imagem e apaga tudo que for parecido, preservando as bordas suaves. Se cortar partes da logo, diminua; se sobrar fundo, aumente.</p>
           </div>
 
           <div class="field">
@@ -1195,6 +1208,10 @@
   const cropCloseBtn = $("cropCloseBtn");
   const cropCancelBtn = $("cropCancelBtn");
   const cropApplyBtn = $("cropApplyBtn");
+  const removeBgBtn = $("removeBgBtn");
+  const removeBgField = $("removeBgField");
+  const removeBgTolerance = $("removeBgTolerance");
+  const removeBgToleranceValue = $("removeBgToleranceValue");
   const phoneScreen = $("phoneScreen");
   const phoneHomeGrid = $("phoneHomeGrid");
   const phoneDock = $("phoneDock");
@@ -1224,6 +1241,7 @@
       zoom: 1, offsetX: 0, offsetY: 0, rotation: 0, flipH: false, flipV: false,
       bgColor: "#ffffff", darkBgColor: "#000000", splashWidth: 350,
       crop: { x: 0, y: 0, w: 1, h: 1 },
+      removeBg: { enabled: false, tolerance: 24 },
     };
   }
 
@@ -1238,15 +1256,80 @@
     const c = editState.crop || { x: 0, y: 0, w: 1, h: 1 };
     const ow = sourceW(orig), oh = sourceH(orig);
     const isFull = c.x <= 0.0001 && c.y <= 0.0001 && c.w >= 0.9999 && c.h >= 0.9999;
-    if (isFull) { state.img = orig; return; }
-    const cx = Math.max(0, Math.round(c.x * ow));
-    const cy = Math.max(0, Math.round(c.y * oh));
-    const cw = Math.max(1, Math.min(ow - cx, Math.round(c.w * ow)));
-    const ch = Math.max(1, Math.min(oh - cy, Math.round(c.h * oh)));
+    let working;
+    if (isFull) {
+      working = orig;
+    } else {
+      const cx = Math.max(0, Math.round(c.x * ow));
+      const cy = Math.max(0, Math.round(c.y * oh));
+      const cw = Math.max(1, Math.min(ow - cx, Math.round(c.w * ow)));
+      const ch = Math.max(1, Math.min(oh - cy, Math.round(c.h * oh)));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw; canvas.height = ch;
+      canvas.getContext("2d").drawImage(orig, cx, cy, cw, ch, 0, 0, cw, ch);
+      working = canvas;
+    }
+    const rb = editState.removeBg;
+    if (rb && rb.enabled) {
+      working = removeBackgroundFromImage(working, rb.tolerance);
+    }
+    state.img = working;
+  }
+
+  function removeBackgroundFromImage(src, tolerance) {
+    const w = sourceW(src), h = sourceH(src);
     const canvas = document.createElement("canvas");
-    canvas.width = cw; canvas.height = ch;
-    canvas.getContext("2d").drawImage(orig, cx, cy, cw, ch, 0, 0, cw, ch);
-    state.img = canvas;
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(src, 0, 0, w, h);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    function at(x, y) { const i = (y * w + x) * 4; return [data[i], data[i + 1], data[i + 2]]; }
+    const samples = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+    const bg = [0, 1, 2].map((ch) => Math.round(samples.reduce((s, p) => s + p[ch], 0) / samples.length));
+
+    const tol = Math.max(1, Math.min(100, tolerance));
+    const maxDist = (tol / 100) * (3 * 255 * 255) * 0.5;
+
+    const visited = new Uint8Array(w * h);
+    const stack = [];
+
+    function distAt(x, y) {
+      const i = (y * w + x) * 4;
+      const dr = data[i] - bg[0], dg = data[i + 1] - bg[1], db = data[i + 2] - bg[2];
+      return dr * dr + dg * dg + db * db;
+    }
+
+    function seed(x, y) {
+      if (x < 0 || y < 0 || x >= w || y >= h) return;
+      const idx = y * w + x;
+      if (visited[idx]) return;
+      const dist = distAt(x, y);
+      if (dist <= maxDist) { visited[idx] = 1; stack.push(idx); }
+    }
+
+    for (let x = 0; x < w; x++) { seed(x, 0); seed(x, h - 1); }
+    for (let y = 0; y < h; y++) { seed(0, y); seed(w - 1, y); }
+
+    while (stack.length) {
+      const idx = stack.pop();
+      const x = idx % w, y = (idx - x) / w;
+      const i = idx * 4;
+      const dist = distAt(x, y);
+      const factor = Math.max(0, Math.min(1, dist / maxDist));
+      data[i + 3] = Math.round(data[i + 3] * factor);
+      const neighbors = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+      for (const [nx, ny] of neighbors) {
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const nidx = ny * w + nx;
+        if (visited[nidx]) continue;
+        if (distAt(nx, ny) <= maxDist) { visited[nidx] = 1; stack.push(nidx); }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    return canvas;
   }
 
   function applyStateToControls(s) {
@@ -1259,6 +1342,11 @@
     darkBgColor.value = s.darkBgColor;
     darkBgColorValue.textContent = s.darkBgColor.toUpperCase();
     splashWidth.value = s.splashWidth;
+    const rb = s.removeBg || { enabled: false, tolerance: 24 };
+    removeBgBtn.classList.toggle("active", rb.enabled);
+    removeBgField.hidden = !rb.enabled;
+    removeBgTolerance.value = rb.tolerance;
+    removeBgToleranceValue.textContent = rb.tolerance;
   }
 
   function updateHistoryButtons() {
@@ -1732,9 +1820,31 @@
 
   resetBtn.addEventListener("click", () => {
     if (!state.img) return;
-    const kept = { bgColor: editState.bgColor, darkBgColor: editState.darkBgColor, splashWidth: editState.splashWidth, crop: editState.crop };
+    const kept = { bgColor: editState.bgColor, darkBgColor: editState.darkBgColor, splashWidth: editState.splashWidth, crop: editState.crop, removeBg: editState.removeBg };
     editState = Object.assign(defaultEditState(), kept);
     applyStateToControls(editState);
+    drawPreview();
+    commitHistory();
+  });
+
+  removeBgBtn.addEventListener("click", () => {
+    if (!state.img) return;
+    const rb = editState.removeBg || { enabled: false, tolerance: 24 };
+    editState.removeBg = { enabled: !rb.enabled, tolerance: rb.tolerance };
+    removeBgBtn.classList.toggle("active", editState.removeBg.enabled);
+    removeBgField.hidden = !editState.removeBg.enabled;
+    applyCropFromState();
+    metaDims.textContent = `${sourceW(state.img)} × ${sourceH(state.img)} px`;
+    drawPreview();
+    commitHistory();
+  });
+
+  removeBgTolerance.addEventListener("input", () => {
+    removeBgToleranceValue.textContent = removeBgTolerance.value;
+  });
+  removeBgTolerance.addEventListener("change", () => {
+    editState.removeBg.tolerance = Number(removeBgTolerance.value);
+    applyCropFromState();
     drawPreview();
     commitHistory();
   });
@@ -1847,7 +1957,7 @@
     const fy = Math.max(0, Math.min(1, (selRect.top - imgRect.top) / imgRect.height));
     const fw = Math.max(0.01, Math.min(1 - fx, selRect.width / imgRect.width));
     const fh = Math.max(0.01, Math.min(1 - fy, selRect.height / imgRect.height));
-    const kept = { bgColor: editState.bgColor, darkBgColor: editState.darkBgColor, splashWidth: editState.splashWidth };
+    const kept = { bgColor: editState.bgColor, darkBgColor: editState.darkBgColor, splashWidth: editState.splashWidth, removeBg: editState.removeBg };
     editState = Object.assign(defaultEditState(), kept, { crop: { x: fx, y: fy, w: fw, h: fh } });
     applyCropFromState();
     applyStateToControls(editState);
@@ -2384,6 +2494,7 @@ Gerado em ${new Date().toLocaleString("pt-BR")}.
       state.fileBaseName = draft.fileBaseName || "app";
       editState = cloneState(draft.editState || defaultEditState());
       if (!editState.crop) editState.crop = { x: 0, y: 0, w: 1, h: 1 };
+      if (!editState.removeBg) editState.removeBg = { enabled: false, tolerance: 24 };
       applyCropFromState();
       applyStateToControls(editState);
       history.stack = [cloneState(editState)];
